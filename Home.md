@@ -15,6 +15,16 @@ holding an exclusive lock, optionally waiting for a guard condition to
 become true before executing the task. Tasks will usually be executed in
 the calling thread, but waiting threads may execute tasks for each other.
 
+Design Overview
+---------------
+
+See: https://jsampson.github.io/guarded-executor/design/index.html
+
+API Documentation
+-----------------
+
+See: https://jsampson.github.io/guarded-executor/apidocs/guardedexecutor/GuardedExecutor.html
+
 Running the Tests
 -----------------
 
@@ -24,6 +34,9 @@ a remote server. Copy the `run-remote-config-example.sh` file into your
 own `run-remote-config.sh` file and edit it according to your particular
 environment. Also see the `ConcurrentPerfOptions` class for additional
 configuration options for the run.
+
+A recent test run with Java 12 on an 8-core machine is available here:
+https://jsampson.github.io/guarded-executor/d1664ff.c4.2xlarge.html
 
 Reviewing and Contributing
 --------------------------
