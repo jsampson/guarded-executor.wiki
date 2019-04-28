@@ -1,11 +1,13 @@
-GuardedExecutor Development Repo
-================================
+Introduction
+------------
 
 ***This repository is provided for code review and testing of
 GuardedExecutor.** The code is intended to be contributed to another
 open source project rather than being released independently.*
 
-I'm the original author of Guava's Monitor class, and I have created a
+I'm the original author of Guava's
+[Monitor](https://google.github.io/guava/releases/snapshot-jre/api/docs/com/google/common/util/concurrent/Monitor.html)
+class, and I have created a
 replacement for it called GuardedExecutor. The new class is faster,
 rivaling ReentrantLock; but more importantly, it's even cleaner and
 easier to use than Monitor.
