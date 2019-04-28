@@ -35,7 +35,7 @@ own `run-remote-config.sh` file and edit it according to your particular
 environment. Also see the `ConcurrentPerfOptions` class for additional
 configuration options for the run.
 
-A recent test run with Java 12 on an 8-core machine is available here:
+A recent performance test run with Java 12 on an 8-core Linux machine is available here:
 https://jsampson.github.io/guarded-executor/d1664ff.c4.2xlarge.html
 
 Reviewing and Contributing
@@ -57,4 +57,13 @@ the time being, simply because I want to be sure to comply with the
 contribution guidelines for whichever open source project this code ends
 up going into. Thank you for your help and understanding.
 
-*Justin T. Sampson / <justin@krasama.com>*
+Guava Feature Request
+---------------------
+
+I have proposed to include GuardedExecutor in Guava here:
+https://github.com/google/guava/issues/3265
+
+Contact
+-------
+
+Justin T. Sampson / <justin@krasama.com>
