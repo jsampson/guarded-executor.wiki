@@ -45,14 +45,18 @@ Reviewing and Contributing
 
 Because this is non-trivial code built on low-level concurrency
 primitives, it deserves intensive code review and testing before being
-released into the wild.
+released into the wild. I am eager to see your comments, questions, and
+suggestions!
 
-I am eager to see your comments, questions, and suggestions. The best
-way is probably to create an issue for each idea. You can link an issue
+There is a
+[Detailed Walkthrough](https://github.com/jsampson/guarded-executor/wiki/Detailed-Walkthrough)
+page walking through every method of GuardedExecutor and informally
+describing their specifications and correctness arguments. You can edit
+the wiki pages directly with questions or corrections.
+
+You can also create issues for problems or ideas. You can link an issue
 to a specific line by clicking on the line number and then the "..."
-menu for that line. Please feel free to create wiki pages to discuss
-ideas as well. I will be writing more documentation about the design and
-testing approach in the near future.
+menu for that line.
 
 I am hesitant to accept actual code contributions via pull requests for
 the time being, simply because I want to be sure to comply with the
