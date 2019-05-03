@@ -1,5 +1,7 @@
 This page, and linked pages, walk through every method of GuardedExecutor and informally describe their specifications and correctness arguments. Please review and critique!
 
+Each section header on this page is a link to the corresponding line in the code.
+
 ## [Main Public API](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L289)
 
 Every one of these 14 `execute` methods simply delegates to one of the 4 internal `doExecute` methods, so there is no logic to review, except that every reference parameter is checked with `requireNonNull`.
