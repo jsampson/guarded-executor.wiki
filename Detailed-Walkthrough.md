@@ -1,0 +1,29 @@
+This page, and linked pages, walk through every method of GuardedExecutor and informally describe their specifications and correctness arguments. Please review and critique!
+
+## [Main Public API](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L289)
+
+Every one of these 14 `execute` methods simply delegates to one of the 4 internal `doExecute` methods, so there is no logic to review, except that every reference parameter is checked with `requireNonNull`.
+
+Methods without a `guard` parameter pass `null` for the guard value if needed, which is treated equivalently to `() -> true` without needing an actual object. Some of the internal code would be slightly simpler if we did pass `() -> true` instead of `null`, but it seemed like `null` could be a sensible optimization.
+
+The internal `doExecute` methods all take both a `Runnable` and a `Supplier`, with the expectation that exactly one of the two is non-null. All of the public `execute` methods ensure this.
+
+## [Convenience API](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L532)
+
+The 3 `proceed` methods simply delegate to the corresponding public `execute` methods with a task of `() -> {}`. The only one that's slightly tricky is `proceed()` itself, which catches and swallows `TimeoutException`, indicating that the lock could not be immediately acquired. The only reason that the lock can't be acquired should be that another thread is already executing tasks, which is all that `proceed()` wants to accomplish anyway.
+
+## [Public Monitoring API](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L584)
+
+All of these methods are just for best-effort monitoring of the executor's state, so they need to be safe but not precisely synchronized. Those that traverse the queue all do so with a loop over its nodes starting at the tail:
+
+```
+for (Node node = tail; node != null; node = node.prev) {
+  ...
+}
+```
+
+The read of `tail` itself is volatile, so it safely sees the initial field values of the current tail node. It may be `null` only if there have never been any nodes in the queue at all, in which case the loop immediately terminates.
+
+The read of `prev` is **not** volatile, so its correctness is more subtle. Every time a node is added to the queue, its `prev` field at that moment safely points to the prior tail node, which itself was already safely published to any thread later reading the `tail` field. The `prev` field may later be updated during cleanup operations (discussed further below), making the read of `prev` itself racy, but it is only ever updated to point to another node earlier in the queue, which is also known to already be safely published, and any intervening nodes are known to have been executed or cancelled already so they can be skipped by this queue traversal for monitoring purposes. If this queue traversal does not see such an update, then it simply sees an earlier value of the `prev` field, which still points to one of those intervening nodes, which themselves still point to the earlier nodes in the queue, and which will be ignored by the code inside the loop since they are already cancelled or executed.
+
+(_commentary on individual monitoring methods coming soon_)
