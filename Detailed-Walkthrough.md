@@ -1,10 +1,18 @@
 This page, and linked pages, walk through every method of GuardedExecutor and informally describe their specifications and correctness arguments. Please review and critique!
 
-Sections on this page:
+The sections of this page itself cover all of the public methods:
 
 * [Main Public API](#main-public-api-code)
 * [Convenience API](#convenience-api-code)
 * [Public Monitoring API](#public-monitoring-api-code)
+
+The following additional pages cover the remaining private methods:
+
+* `doExecute*` (_coming soon_)
+* `*AcquireAndExecute` (_coming soon_)
+* `executeTasksUpTo` (_coming soon_)
+* Private Helper Methods (_coming soon_)
+* Internal Data Structures (_coming soon_)
 
 ## Main Public API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L289))
 
