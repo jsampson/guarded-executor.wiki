@@ -1,5 +1,9 @@
 This page, and linked pages, walk through every method of GuardedExecutor and informally describe their specifications and correctness arguments. Please review and critique!
 
+I am intending to create a formal model for a portion of the design in TLA<sup>+</sup> as well.
+
+There is also an earlier [Design Overview](https://jsampson.github.io/guarded-executor/design/index.html) that will probably help as an introduction before getting into the individual method explanations below.
+
 The sections of this page itself cover all of the public methods:
 
 * [Main Public API](#main-public-api-code)
