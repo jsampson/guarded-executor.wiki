@@ -28,20 +28,34 @@ The read of `tail` itself is volatile, so it safely sees the initial field value
 
 The read of `prev` is **not** volatile, so its correctness is more subtle. Every time a node is added to the queue, its `prev` field at that moment safely points to the prior tail node, which itself was already safely published to any thread later reading the `tail` field. The `prev` field may later be updated during cleanup operations (discussed further below), making the read of `prev` itself racy, but it is only ever updated to point to another node earlier in the queue, which is also known to already be safely published, and any intervening nodes are known to have been executed or cancelled already so they can be skipped by this queue traversal for monitoring purposes. If this queue traversal does not see such an update, then it simply sees an earlier value of the `prev` field, which still points to one of those intervening nodes, which themselves still point to the earlier nodes in the queue, and which will be ignored by the code inside the loop since they are already cancelled or executed.
 
-(_commentary on individual monitoring methods coming soon_)
+### [getExecutingThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L605)
 
-## [getExecutingThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L605)
+(_commentary coming soon_)
 
-## [getQueuedThreads](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L616)
+### [getQueuedThreads](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L616)
 
-## [getQueueLength](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L634)
+(_commentary coming soon_)
 
-## [hasQueuedThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L651)
+### [getQueueLength](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L634)
 
-## [hasQueuedThreads](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L668)
+(_commentary coming soon_)
 
-## [isExecuting](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L682)
+### [hasQueuedThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L651)
 
-## [isExecutingInCurrentThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L691)
+(_commentary coming soon_)
 
-## [toString](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L706)
+### [hasQueuedThreads](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L668)
+
+(_commentary coming soon_)
+
+### [isExecuting](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L682)
+
+This method simply reads the volatile `state` field.
+
+### [isExecutingInCurrentThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L691)
+
+The `exclusiveOwnerThread` field of `AbstractOwnableSynchronizer` is not volatile, so this is technically racy. However, if the owner is actually the current thread, then its own write of the field is obviously visible to itself, so this method will correctly return `true`. If the owner is not the current thread, then either the current thread was never the owner, or the current thread was the owner in the past but later nulled the field, so this method will definitely not see the current thread being the value of the owner field, and will correctly return `false`.
+
+### [toString](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L706)
+
+(_commentary coming soon_)
