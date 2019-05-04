@@ -58,11 +58,13 @@ This method traverses the queue, as described above. For each node, it simply do
 
 ### hasQueuedThread ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L651))
 
-(_commentary coming soon_)
+This method traverses the queue, as described above. For each node, it reads both `node.thread` (non-volatile) and `node.status` (volatile) in the same order and with the same reasoning as in `getQueuedThreads`, but compares against the expected thread value passed in as a parameter in order to short-circuit and return with `true` if the expected thread is found rather than adding to a list.
 
 ### hasQueuedThreads ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L668))
 
-(_commentary coming soon_)
+This method traverses the queue, as described above. For each node, it simply does a volatile read of the `node.status` field to see whether the associated thread is still waiting at the moment in order to return with `true`.
+
+This is logically equivalent to `getQueueLength() > 0`, but slightly preferable due to the early exit from the loop as soon as the first waiting node is found.
 
 ### isExecuting ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L682))
 
