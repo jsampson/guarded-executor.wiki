@@ -30,7 +30,11 @@ The read of `prev` is **not** volatile, so its correctness is more subtle. Every
 
 ### [getExecutingThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L605)
 
-(_commentary coming soon_)
+The `exclusiveOwnerThread` field of `AbstractOwnableSynchronizer` is not volatile, so this method first does a volatile read of the `state` field to make the outcome more well-defined. The three cases in the method javadoc work out as follows:
+
+* If no thread is currently executing, then the `state` field will be `UNLOCKED` (i.e. 0), so this method will definitely return `null`.
+* If the current thread is currently executing, then the `state` field will be `LOCKED` (i.e. 1) and this thread's own write of the owner field will certainly be visible to itself in this method, so it will definitely return the current thread.
+* If some other thread is currently executing, then we are at the mercy of the racy read of the owner field, but with some constraints. The volatile read of `state` ensures that the nulling out of any _prior_ owner value is definitely visible at this point. We cannot be sure to see the current owner, but we are at least sure not to see any prior owner.
 
 ### [getQueuedThreads](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L616)
 
@@ -58,4 +62,4 @@ The `exclusiveOwnerThread` field of `AbstractOwnableSynchronizer` is not volatil
 
 ### [toString](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L706)
 
-(_commentary coming soon_)
+This method just delegates to `getExecutingThread` (see above) and formats a string based on the result. The `super.toString()` call is the default implementation from `Object`.
