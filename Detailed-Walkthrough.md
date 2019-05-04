@@ -46,11 +46,15 @@ If, after the read of `state`, multiple other threads acquire and release the lo
 
 ### getQueuedThreads ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L616))
 
-(_commentary coming soon_)
+This method traverses the queue, as described above. For each node, it first reads the `node.thread` field, which is non-volatile and racy. The original thread value would have been safely published when the node was added to the queue, and it is later nulled out only if the node has been executed or cancelled. Therefore, if we see `null` then we know that the thread is no longer actually waiting, and can be left out of the returned list, even though the read is racy.
+
+If the `node.thread` value is non-null, then we go ahead and do a volatile read of the `node.status` field to be sure that the thread is still waiting at the moment.
+
+The returned list happens to be ordered from tail to head, but the method javadoc says that "the returned collection is in no particular order" so that we don't have to explain or guarantee it.
 
 ### getQueueLength ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L634))
 
-(_commentary coming soon_)
+This method traverses the queue, as described above. For each node, it simply does a volatile read of the `node.status` field to see whether the associated thread is still waiting at the moment (without bothering to read the `node.thread` field itself) in order to increment the count to be returned.
 
 ### hasQueuedThread ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L651))
 
