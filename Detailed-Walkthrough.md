@@ -28,6 +28,8 @@ The read of `tail` itself is volatile, so it safely sees the initial field value
 
 The read of `prev` is **not** volatile, so its correctness is more subtle. Every time a node is added to the queue, its `prev` field at that moment safely points to the prior tail node, which itself was already safely published to any thread later reading the `tail` field. The `prev` field may later be updated during cleanup operations (discussed further below), making the read of `prev` itself racy, but it is only ever updated to point to another node earlier in the queue, which is also known to already be safely published, and any intervening nodes are known to have been executed or cancelled already so they can be skipped by this queue traversal for monitoring purposes. If this queue traversal does not see such an update, then it simply sees an earlier value of the `prev` field, which still points to one of those intervening nodes, which themselves still point to the earlier nodes in the queue, and which will be ignored by the code inside the loop since they are already cancelled or executed.
 
+Furthermore, since nodes are only added at the tail of the queue, and all of these traversals start from the tail and go backward, the traversal will always be bounded by the length of the queue at the moment that the traversal starts, regardless of concurrent updates.
+
 ### [getExecutingThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L605)
 
 The `exclusiveOwnerThread` field of `AbstractOwnableSynchronizer` is not volatile, so this method first does a volatile read of the `state` field to make the outcome more well-defined. The three cases in the method javadoc work out as follows:
@@ -35,6 +37,8 @@ The `exclusiveOwnerThread` field of `AbstractOwnableSynchronizer` is not volatil
 * If no thread is currently executing, then the `state` field will be `UNLOCKED` (i.e. 0), so this method will definitely return `null`.
 * If the current thread is currently executing, then the `state` field will be `LOCKED` (i.e. 1) and this thread's own write of the owner field will certainly be visible to itself in this method, so it will definitely return the current thread.
 * If some other thread is currently executing, then we are at the mercy of the racy read of the owner field, but with some constraints. The volatile read of `state` ensures that the nulling out of any _prior_ owner value is definitely visible at this point. We cannot be sure to see the current owner, but we are at least sure not to see any prior owner.
+
+If, after the read of `state`, multiple other threads acquire and release the lock in succession, then any of those threads is as good as any other to be returned by this method.
 
 ### [getQueuedThreads](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L616)
 
