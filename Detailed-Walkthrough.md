@@ -29,3 +29,19 @@ The read of `tail` itself is volatile, so it safely sees the initial field value
 The read of `prev` is **not** volatile, so its correctness is more subtle. Every time a node is added to the queue, its `prev` field at that moment safely points to the prior tail node, which itself was already safely published to any thread later reading the `tail` field. The `prev` field may later be updated during cleanup operations (discussed further below), making the read of `prev` itself racy, but it is only ever updated to point to another node earlier in the queue, which is also known to already be safely published, and any intervening nodes are known to have been executed or cancelled already so they can be skipped by this queue traversal for monitoring purposes. If this queue traversal does not see such an update, then it simply sees an earlier value of the `prev` field, which still points to one of those intervening nodes, which themselves still point to the earlier nodes in the queue, and which will be ignored by the code inside the loop since they are already cancelled or executed.
 
 (_commentary on individual monitoring methods coming soon_)
+
+## [getExecutingThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L605)
+
+## [getQueuedThreads](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L616)
+
+## [getQueueLength](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L634)
+
+## [hasQueuedThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L651)
+
+## [hasQueuedThreads](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L668)
+
+## [isExecuting](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L682)
+
+## [isExecutingInCurrentThread](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L691)
+
+## [toString](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L706)
