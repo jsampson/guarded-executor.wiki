@@ -2,9 +2,9 @@ This page provides an overview of GuardedExecutor's design, and linked pages wal
 
 This page is organized into the following sections:
 
-* [Introduction](#design-introduction)
+* [Introduction](#introduction)
 * [Performance Benefits](#performance-benefits)
-* [Implementation](#implementation)
+* [Queue Implementation](#queue-implementation)
 * [Alternative Designs](#alternative-designs)
 
 The following additional pages discuss every individual method:
@@ -49,7 +49,7 @@ Additional benefits of a unified queue include:
 
 GuardedExecutor actually prefers to let the _most recent_ thread in the queue acquire the lock, including letting a newly-arrived thread “barge” the lock without first being added to the queue, because it will then be responsible for executing all eligible tasks before its own task in the queue. This maximizes the number of tasks executed per context switch, and therefore minimizes the number of context switches required for a given level of throughput, while at the same time maintaining perfect fairness. A thread never executes tasks _after_ its own task in the queue, which is another factor in maintaining fairness—one thread cannot become stuck doing all of the executor’s work.
 
-## Implementation
+## Queue Implementation
 
 Because of this bias toward the last thread in the queue, the implementation of the queue itself can be extremely simple. New nodes are added to the queue by atomically updating the tail pointer, and whenever one thread releases the lock it simply unparks the thread currently at the tail.
 
