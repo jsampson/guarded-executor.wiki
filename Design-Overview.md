@@ -1,8 +1,11 @@
-This page, and linked pages, walk through every method of GuardedExecutor and informally describe their specifications and correctness arguments. Please review and critique! You can add questions or comments directly in these wiki pages.
+This page provides an overview of GuardedExecutor's design, and linked pages walk through every individual method and informally describe their specifications and correctness arguments. Please refer to the [generated API documentation](https://jsampson.github.io/guarded-executor/apidocs/guardedexecutor/GuardedExecutor.html) as the official user-facing specification as well.
 
-(I am intending to create a formal model for a portion of the design in TLA<sup>+</sup> in the near future.)
+This page is organized into the following sections:
 
-There is also an earlier [Design Overview](https://jsampson.github.io/guarded-executor/design/index.html) that will probably help as an introduction before getting into the individual method explanations below. Refer to the [generated API documentation](https://jsampson.github.io/guarded-executor/apidocs/guardedexecutor/GuardedExecutor.html) as the official user-facing specification as well.
+* [Introduction](#design-introduction)
+* [Performance Benefits](#performance-benefits)
+* [Implementation](#implementation)
+* [Alternative Designs](#alternative-designs)
 
 The following additional pages discuss every individual method:
 
@@ -13,7 +16,7 @@ The following additional pages discuss every individual method:
 * Private Helper Methods (_coming soon_)
 * Internal Data Structures (_coming soon_)
 
-## Design Introduction
+## Introduction
 
 GuardedExecutor is a high-performance implicit-signalling monitor implementation for Java 8+. This page provides a brief overview of its design.
 
@@ -87,7 +90,7 @@ The `thread` and `guard` fields are only modified by nulling them out when cance
 
 Finally, the `task` field (actually called `taskOrResult` in the code) is never actually accessed in a racy manner. It serves double duty, holding the task object before it is executed and then holding the result returned by the task after it is executed until it is consumed. It is only read by a thread that is about to execute another thread’s task or by a thread whose task has been executed by another thread. It is only written in those same scenarios or by a thread that is cancelling its node, which can only happen if it is definitely not being executed. The visibility of the result of such an execution piggy-backs on a volatile write of `status` (to either `RETURNED` or `THREW`).
 
-## Alternative Designs Tested
+## Alternative Designs
 
 Along the way to the current GuardedExecutor design described above, I’ve also experimented with some alternative design choices. The design that I’ve arrived at is not necessarily the strongest in every single scenario, but is the most robust overall and therefore seems to be the best design to move forward into peer review and official release.
 
