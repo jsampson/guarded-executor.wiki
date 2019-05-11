@@ -17,15 +17,32 @@ holding an exclusive lock, optionally waiting for a guard condition to
 become true before executing the task. Tasks will usually be executed in
 the calling thread, but waiting threads may execute tasks for each other.
 
-Design Overview
----------------
+Reviewing and Contributing
+--------------------------
 
-See: https://jsampson.github.io/guarded-executor/design/index.html
+Because this is non-trivial code built on low-level concurrency
+primitives, it deserves intensive code review and testing before being
+released into the wild. I am eager to see your comments, questions, and
+suggestions!
 
-API Documentation
------------------
+There is a [Design Overview](Design-Overview) discussing the design and
+linking to other pages that walk through every method of GuardedExecutor
+and informally describe their specifications and correctness arguments.
 
-See: https://jsampson.github.io/guarded-executor/apidocs/guardedexecutor/GuardedExecutor.html
+Please [create an issue](https://github.com/jsampson/guarded-executor/issues/new)
+with any questions, suggestions, or problems you identify in the design or the
+code; or even simply to express your interest and offer support. You can link an
+issue to a specific line in the code by clicking on the line number and then the
+"..." menu for that line.
+
+I am hesitant to accept actual code contributions via pull requests for
+the time being, simply because I want to be sure to comply with the
+contribution guidelines for whichever open source project this code ends
+up going into. Thank you for your help and understanding.
+
+I have proposed to include GuardedExecutor in Guava with feature request
+[#3265](https://github.com/google/guava/issues/3265), where you can also
+comment on the API and express your support.
 
 Running the Tests
 -----------------
@@ -39,35 +56,6 @@ configuration options for the run.
 
 A recent performance test run with Java 12 on an 8-core Linux machine is available here:
 https://jsampson.github.io/guarded-executor/d1664ff.c4.2xlarge.html
-
-Reviewing and Contributing
---------------------------
-
-Because this is non-trivial code built on low-level concurrency
-primitives, it deserves intensive code review and testing before being
-released into the wild. I am eager to see your comments, questions, and
-suggestions!
-
-There is a
-[Detailed Walkthrough](https://github.com/jsampson/guarded-executor/wiki/Detailed-Walkthrough)
-page walking through every method of GuardedExecutor and informally
-describing their specifications and correctness arguments. You can edit
-the wiki pages directly with questions or corrections.
-
-You can also create issues for problems or ideas. You can link an issue
-to a specific line by clicking on the line number and then the "..."
-menu for that line.
-
-I am hesitant to accept actual code contributions via pull requests for
-the time being, simply because I want to be sure to comply with the
-contribution guidelines for whichever open source project this code ends
-up going into. Thank you for your help and understanding.
-
-Guava Feature Request
----------------------
-
-I have proposed to include GuardedExecutor in Guava here:
-https://github.com/google/guava/issues/3265
 
 Contact
 -------
