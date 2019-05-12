@@ -13,9 +13,9 @@ following three choices:
 * Timeout or no timeout.
 * Void or value-returning.
 
-The only uninterruptible methods are the two execute methods that don't support a timeout or a
+The only uninterruptible methods are the two `execute` methods that don't support a timeout or a
 guard (but still support both void and value-returning versions) and the four "immediate"
-tryExecute and tryExecuteIf methods that have an implicit timeout of 0 but still offer the
+`tryExecute` and `tryExecuteIf` methods that have an implicit timeout of 0 but still offer the
 choices of guard or no guard and void or value-returning.
 
 These limited uninterruptible choices are somewhat opinionated, and consistent with other JDK
@@ -26,11 +26,11 @@ because they never block. The plain execute methods are uninterruptible because 
 task without a timeout then they must be expecting the executor not to be stuck executing any
 long-running tasks.
 
-The tryExecuteXXX methods all throw TimeoutException because the only alternative, returning a
+The `tryExecute` methods all throw TimeoutException because the only alternative, returning a
 boolean value, would not work with the versions that return a value anyway, and therefore would
 be inconsistent and confusing for the void versions.
 
-The end result is 8 interruptible and 6 uninterruptible `execute`. Every one of these 14 methods simply delegates to one of the 4 internal `doExecute` methods, so there is no logic to review, except that every reference parameter is checked with `requireNonNull`.
+The end result is 8 interruptible and 6 uninterruptible `execute` methods. Every one of these 14 methods simply delegates to one of the 4 internal `doExecute` methods, so there is no logic to review, except that every reference parameter is checked with `requireNonNull`.
 
 Methods without a `guard` parameter pass `null` for the guard value if needed, which is treated equivalently to `() -> true` without needing an actual object. Some of the internal code would be slightly simpler if we did pass `() -> true` instead of `null`, but it seemed like `null` could be a sensible optimization.
 
