@@ -2,7 +2,7 @@ The sections of this page cover all of GuardedExecutor's public methods:
 
 * [Main Public API](#main-public-api-code)
 * [Convenience API](#convenience-api-code)
-* [Public Monitoring API](#public-monitoring-api-code)
+* [Monitoring API](#monitoring-api-code)
 
 ## Main Public API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L289))
 
@@ -40,7 +40,7 @@ The internal `doExecute` methods all take both a `Runnable` and a `Supplier`, wi
 
 The rationale and caveats for the 3 `proceed` methods are covered in the method javadocs. All three simply delegate to the corresponding public `execute` methods with a task of `() -> {}`. The only one that's slightly tricky is `proceed()` itself, which catches and swallows `TimeoutException`, indicating that the lock could not be immediately acquired. The only reason that the lock can't be acquired should be that another thread is already executing tasks, which is all that `proceed()` wants to accomplish anyway.
 
-## Public Monitoring API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L584))
+## Monitoring API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L584))
 
 These monitoring methods are inspired directly by similar monitoring methods on ReentrantLock.
 The names are all the same except that the notions of being "locked" or of "owning" or
