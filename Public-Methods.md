@@ -6,7 +6,31 @@ The sections of this page cover all of GuardedExecutor's public methods:
 
 ## Main Public API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L289))
 
-Every one of these 14 `execute` methods simply delegates to one of the 4 internal `doExecute` methods, so there is no logic to review, except that every reference parameter is checked with `requireNonNull`.
+The execution methods that throw InterruptedException provide every combination of the
+following three choices:
+
+* Guard or no guard.
+* Timeout or no timeout.
+* Void or value-returning.
+
+The only uninterruptible methods are the two execute methods that don't support a timeout or a
+guard (but still support both void and value-returning versions) and the four "immediate"
+tryExecute and tryExecuteIf methods that have an implicit timeout of 0 but still offer the
+choices of guard or no guard and void or value-returning.
+
+These limited uninterruptible choices are somewhat opinionated, and consistent with other JDK
+concurrency utilities, because we really want to encourage programmers to handle interrupts
+correctly in their code. The methods with an implicit timeout of 0 are uninterruptible simply
+because they never block. The plain execute methods are uninterruptible because they have to be
+(one is inherited from Executor) but also because if the programmer is willing to execute a
+task without a timeout then they must be expecting the executor not to be stuck executing any
+long-running tasks.
+
+The tryExecuteXXX methods all throw TimeoutException because the only alternative, returning a
+boolean value, would not work with the versions that return a value anyway, and therefore would
+be inconsistent and confusing for the void versions.
+
+The end result is 8 interruptible and 6 uninterruptible `execute`. Every one of these 14 methods simply delegates to one of the 4 internal `doExecute` methods, so there is no logic to review, except that every reference parameter is checked with `requireNonNull`.
 
 Methods without a `guard` parameter pass `null` for the guard value if needed, which is treated equivalently to `() -> true` without needing an actual object. Some of the internal code would be slightly simpler if we did pass `() -> true` instead of `null`, but it seemed like `null` could be a sensible optimization.
 
@@ -14,7 +38,7 @@ The internal `doExecute` methods all take both a `Runnable` and a `Supplier`, wi
 
 ## Convenience API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L532))
 
-The 3 `proceed` methods simply delegate to the corresponding public `execute` methods with a task of `() -> {}`. The only one that's slightly tricky is `proceed()` itself, which catches and swallows `TimeoutException`, indicating that the lock could not be immediately acquired. The only reason that the lock can't be acquired should be that another thread is already executing tasks, which is all that `proceed()` wants to accomplish anyway.
+The rationale and caveats for the 3 `proceed` methods are covered in the method javadocs. All three simply delegate to the corresponding public `execute` methods with a task of `() -> {}`. The only one that's slightly tricky is `proceed()` itself, which catches and swallows `TimeoutException`, indicating that the lock could not be immediately acquired. The only reason that the lock can't be acquired should be that another thread is already executing tasks, which is all that `proceed()` wants to accomplish anyway.
 
 ## Public Monitoring API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L584))
 
