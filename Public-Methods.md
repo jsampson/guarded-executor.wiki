@@ -42,6 +42,11 @@ The rationale and caveats for the 3 `proceed` methods are covered in the method 
 
 ## Public Monitoring API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L584))
 
+These monitoring methods are inspired directly by similar monitoring methods on ReentrantLock.
+The names are all the same except that the notions of being "locked" or of "owning" or
+"holding" the lock are replaced with "executing" in a thread. Methods for inspecting specific
+condition queues are left out as well since this class has a single shared queue.
+
 All of these methods are just for best-effort monitoring of the executor's state, so they need to be safe but not precisely synchronized. Those that traverse the queue all do so with a loop over its nodes starting at the tail:
 
 ```
