@@ -4,7 +4,7 @@ The sections of this page cover all of GuardedExecutor's public methods:
 * [Convenience API](#convenience-api-code)
 * [Monitoring API](#monitoring-api-code)
 
-## Main Public API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L289))
+## Main Public API ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L288-L504))
 
 The execution methods that throw InterruptedException provide every combination of the
 following three choices:
@@ -36,11 +36,11 @@ Methods without a `guard` parameter pass `null` for the guard value if needed, w
 
 The internal `doExecute` methods all take both a `Runnable` and a `Supplier`, with the expectation that exactly one of the two is non-null. All of the public `execute` methods ensure this.
 
-## Convenience API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L532))
+## Convenience API ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L506-L556))
 
 The rationale and caveats for the 3 `proceed` methods are covered in the method javadocs. All three simply delegate to the corresponding public `execute` methods with a task of `() -> {}`. The only one that's slightly tricky is `proceed()` itself, which catches and swallows `TimeoutException`, indicating that the lock could not be immediately acquired. The only reason that the lock can't be acquired should be that another thread is already executing tasks, which is all that `proceed()` wants to accomplish anyway.
 
-## Monitoring API ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L584))
+## Monitoring API ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L558-L680))
 
 These monitoring methods are inspired directly by similar monitoring methods on ReentrantLock.
 The names are all the same except that the notions of being "locked" or of "owning" or
@@ -61,7 +61,7 @@ The read of `prev` is **not** volatile, so its correctness is more subtle. Every
 
 Furthermore, since nodes are only added at the tail of the queue, and all of these traversals start from the tail and go backward, the traversal will always be bounded by the length of the queue at the moment that the traversal starts, regardless of concurrent updates.
 
-### getExecutingThread ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L605))
+### getExecutingThread ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L562-L577))
 
 The `exclusiveOwnerThread` field of `AbstractOwnableSynchronizer` is not volatile, so this method first does a volatile read of the `state` field to make the outcome more well-defined. The three cases in the method javadoc work out as follows:
 
@@ -71,7 +71,7 @@ The `exclusiveOwnerThread` field of `AbstractOwnableSynchronizer` is not volatil
 
 If, after the read of `state`, multiple other threads acquire and release the lock in succession, then any of those threads is as good as any other to be returned by this method.
 
-### getQueuedThreads ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L616))
+### getQueuedThreads ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L579-L595))
 
 This method traverses the queue, as described above. For each node, it first reads the `node.thread` field, which is non-volatile and racy. The original thread value would have been safely published when the node was added to the queue, and it is later nulled out only if the node has been executed or cancelled. Therefore, if we see `null` then we know that the thread is no longer actually waiting, and can be left out of the returned list, even though the read is racy.
 
@@ -79,28 +79,28 @@ If the `node.thread` value is non-null, then we go ahead and do a volatile read 
 
 The returned list happens to be ordered from tail to head, but the method javadoc says that "the returned collection is in no particular order" so that we don't have to explain or guarantee it.
 
-### getQueueLength ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L634))
+### getQueueLength ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L597-L612))
 
 This method traverses the queue, as described above. For each node, it simply does a volatile read of the `node.status` field to see whether the associated thread is still waiting at the moment (without bothering to read the `node.thread` field itself) in order to increment the count to be returned.
 
-### hasQueuedThread ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L651))
+### hasQueuedThread ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L614-L629))
 
 This method traverses the queue, as described above. For each node, it reads both `node.thread` (non-volatile) and `node.status` (volatile) in the same order and with the same reasoning as in `getQueuedThreads`, but compares against the expected thread value passed in as a parameter in order to short-circuit and return with `true` if the expected thread is found rather than adding to a list.
 
-### hasQueuedThreads ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L668))
+### hasQueuedThreads ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L631-L645))
 
 This method traverses the queue, as described above. For each node, it simply does a volatile read of the `node.status` field to see whether the associated thread is still waiting at the moment in order to return with `true`.
 
 This is logically equivalent to `getQueueLength() > 0`, but slightly preferable due to the early exit from the loop as soon as the first waiting node is found.
 
-### isExecuting ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L682))
+### isExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L647-L654))
 
 This method simply reads the volatile `state` field.
 
-### isExecutingInCurrentThread ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L691))
+### isExecutingInCurrentThread ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L656-L663))
 
 The `exclusiveOwnerThread` field of `AbstractOwnableSynchronizer` is not volatile, so this is technically racy. However, if the owner is actually the current thread, then its own write of the field is obviously visible to itself, so this method will correctly return `true`. If the owner is not the current thread, then either the current thread was never the owner, or the current thread was the owner in the past but later nulled the field, so this method will definitely not see the current thread being the value of the owner field, and will correctly return `false`.
 
-### toString ([code](https://github.com/jsampson/guarded-executor/blob/82598aa8ce8938e9f3dc6e755842afc57e96cfee/src/main/java/guardedexecutor/GuardedExecutor.java#L706))
+### toString ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L665-L680))
 
 This method just delegates to `getExecutingThread` (see above) and formats a string based on the result. The `super.toString()` call is the default implementation from `Object`.
