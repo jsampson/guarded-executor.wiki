@@ -12,11 +12,15 @@ The `SPIN_FOR_TIMEOUT_THRESHOLD` constant of 1&mu;s is also borrowed from Abstra
 
 `NOT_EXECUTED_YET` is used as a special sentinel value in several places throughout GuardedExecutor. Its value is unimportant except that it must be unique and distinguishable from Node instances and from any possible value that a task might return, hence constructing a new Object used only for this purpose. This allows methods such as the [lock acquisition methods](Lock-Acquisition-Methods) to effectively have three distinct return paths.
 
-The `UNLOCKED`/`LOCKED` values for the `state` field and the `WAITING`/etc. values for the `status` field are effectively enumerations, but using ints as more natural representation for atomic variables. See the (design overview)[Design-Overview#queue-implementation] for discussion of the state transitions.
+The `UNLOCKED`/`LOCKED` values for the `state` field and the `WAITING`/etc. values for the `status` field are effectively enumerations, but using ints as more natural representation for atomic variables. See the [design overview](Design-Overview#queue-implementation) for discussion of the state transitions.
 
 ## Atomic Fields ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1378-L1384))
 
-_coming soon_
+We use AtomicIntegerFieldUpdater and AtomicReferenceFieldUpdater to perform `compareAndSet()` operations on the `state` and `tail` fields. Both fields are also accessed with normal volatile reads (not using the updaters), and the `state` field is also updated with a normal volatile write in [the releaseLock method](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1338-L1342) since it is known that the current thread is controlling it exclusively.
+
+I tried running the performance test using VarHandles instead of AtomicFieldUpdaters, but the performance was no better (sometimes worse) and the code was uglier (and of course can't be used with Java 8).
+
+The `state` and `tail` fields are both volatile, being the starting points for accessing the lock and queue. They are also transient in order to ignore all internal state in the serialized form.
 
 ## Node Class ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1386-L1424))
 
