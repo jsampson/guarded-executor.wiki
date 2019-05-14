@@ -13,7 +13,7 @@ The following additional pages discuss every individual method:
 * `doExecute*` (_coming soon_)
 * `*AcquireAndExecute` (_coming soon_)
 * `executeTasksUpTo` (_coming soon_)
-* Private Helper Methods (_coming soon_)
+* [Private Helper Methods](Private-Helper-Methods)
 * [Internal Data Structures](Internal-Data-Structures)
 
 ## Introduction
