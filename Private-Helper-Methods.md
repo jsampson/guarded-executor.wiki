@@ -1,6 +1,12 @@
 ## unparkAnotherThreadIfNecessary ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1157-L1188))
 
-_TODO_
+Called by a thread that has recently released the lock ([releaseLock](#releaselock-code)), or has just cancelled its own node outside of holding the lock ([cancelWithoutExecuting](#cancelwithoutexecuting-code)), and therefore needs to ensure that another thread, later in the queue than itself, will wake up and continue executing all the later nodes. The cancellation case is needed because the thread itself may have just been awakened by another thread in this same method, and therefore needs to pass along the implicit signal to yet another thread.
+
+Firstly, if another thread has already acquired the lock, we have nothing to do because that thread is now responsible. Then, we traverse the queue starting from the tail, because we are looking for the latest possible thread to wake up. The first thread we find still waiting is chosen to get the signal by unparking&mdash;unless, of course, that is this same thread, which we know just decided it doesn't have any work to do itself. If we see any node currently being executed, we can also give up because that must mean that another thread is holding the lock and will take care of propagating the implicit signal after releasing it.
+
+The queue may grow longer during the traversal, with nodes being added past the tail where the traversal started, but those new nodes can be ignored because the threads that are adding them are already awake and trying the acquire the lock, so there is no need to signal one of them.
+
+The racy read of `node.thread` when unparking the first waiting thread is safe because it can only be null if the thread in question has just transitioned out of the waiting state somehow. Either it has been executed, and the executing thread is now responsible for propagating the implicit signal; or it has cancelled its node without executing, and will proceed into this method itself.
 
 ## addNewNodeAtTail ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1190-L1219))
 
