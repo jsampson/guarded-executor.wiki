@@ -14,7 +14,7 @@ The following additional pages discuss every individual method:
 * `*AcquireAndExecute` (_coming soon_)
 * `executeTasksUpTo` (_coming soon_)
 * Private Helper Methods (_coming soon_)
-* Internal Data Structures (_coming soon_)
+* [Internal Data Structures](Internal-Data-Structures)
 
 ## Introduction
 
