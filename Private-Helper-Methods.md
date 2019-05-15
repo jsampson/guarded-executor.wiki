@@ -10,7 +10,11 @@ The racy read of `node.thread` when unparking the first waiting thread is safe b
 
 ## addNewNodeAtTail ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1190-L1219))
 
-_TODO_
+The addNewNodeAtTail method may be called with or without holding the lock. It instantiates a new Node and then atomically inserts it at the tail of the queue.
+
+Up until creating a Node, the Runnable and Supplier options for the task are passed around in separate parameters, exactly one of which is non-null. When creating a Node in this method, those two options get collapsed into a single field of type Object. This means that if the given task happens to implement _both_ Runnable _and_ Supplier, execution of the task becomes potentially ambiguous. No one should ever do this, but we avoid surprising outcomes just in case, by checking and throwing an exception before constructing the Node.
+
+After constructing the Node, this method goes into an idiomatic compareAndSet loop, repeating until it succeeds in atomically setting the tail to the new node, with its `prev` field pointing directly at the immediately preceding tail value. See the [Node Class](Internal-Data-Structures#node-class-code) section for discussion of Node field visibility.
 
 ## cancelBeforeExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1221-L1228))
 
