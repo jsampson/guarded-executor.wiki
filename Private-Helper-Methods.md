@@ -18,11 +18,11 @@ After constructing the Node, this method goes into an idiomatic compareAndSet lo
 
 ## cancelBeforeExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1221-L1228))
 
-_TODO_
+Called by a thread that is about to execute _its own_ task, to cancel its queue node so that _no other_ threads will execute it. The calling thread can only decide to execute its own task if it is holding the lock and its node is currently in the `WAITING` state, so it is legal to simply transition it into `CANCELLED`.
 
 ## cancelBecauseThrowing ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1230-L1239))
 
-_TODO_
+Called by a thread that was holding the lock and executing tasks but is throwing for some reason, such as some other thread's task or guard throwing an Error, and is therefore forced to abandon waiting for its own task's turn. It _should_ still be in the `WAITING` state at this point, but we check just to be sure.
 
 ## cancelWithoutExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1241-L1253))
 
