@@ -45,7 +45,13 @@ Communicates the execution result back to the thread owning the given node, whic
 
 ## consumeResultOrInterrupt ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1268-L1285))
 
-_TODO_
+This is an interruptible wrapper around `consumeResult`, which is not itself interruptible. It is only called when **not** holding the lock, right after being unparked and before attempting to acquire the lock again. If the current thread has been interrupted _or_ its task has already been executed by another thread, there's no need to reacquire the lock. There are three paths through this method:
+
+1. If the thread has been interrupted **and** its task has been executed, we prefer to return the result and ignore the interrupt (restoring the thread's interrupt status so that the interrupt is not lost). There are a couple of reasons for this choice:
+    * If the task (or guard) threw anything, then `consumeResult` will throw a CancellationException itself, ignoring the interrupt. It is consistent for the normal return case to do the same.
+    * If the user were using ReentrantLock instead of GuardedExecutor, it would finish its work once started, without responding to interrupts.
+2. If the thread has been interrupted and its task has **not** been executed, we go ahead and throw InterruptedException.
+3. If the thread has not been interrupted, we simply delegate to `consumeResult` (which is not itself interruptible).
 
 ## consumeResult ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1287-L1327))
 
