@@ -53,6 +53,8 @@ This is an interruptible wrapper around `consumeResult`, which is not itself int
 2. If the thread has been interrupted and its task has **not** been executed, we go ahead and throw InterruptedException.
 3. If the thread has not been interrupted, we simply delegate to `consumeResult` (which is not itself interruptible).
 
+_Related issue: [#1](https://github.com/jsampson/guarded-executor/issues/1)_
+
 ## consumeResult ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1287-L1327))
 
 _TODO_
