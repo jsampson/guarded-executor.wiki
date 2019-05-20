@@ -32,11 +32,11 @@ Note that proving this method is only called while not holding the lock requires
 
 ## beginExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1255-L1259))
 
-_TODO_
+Attempts to atomically transition the given node (which always belongs to _another_ thread) from `WAITING` to `EXECUTING`, which effectively locks the node itself against any other state transitions until the current thread later calls `endExecuting`. The only way that this can fail (returning `false`) is when the other thread cancels the node concurrently, because this method is only called while holding the lock and immediately after checking that the node's status is `WAITING`, so we know that it has not already been executed and the current thread is the only one that can execute it now.
 
 ## endExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1261-L1266))
 
-_TODO_
+Communicates the execution result back to the thread owning the given node, which is only done while holding the lock shortly after having called `beginExecuting` so that the node's status is known to be `EXECUTING`. The precise order of the three operations is important: First, save the execution result into the node with a non-volatile write (`node.complete(...)`). Second, change the status with a volatile write (`node.status = ...`), which which makes the preceding non-volatile write visible to the other thread. Finally, unpark the other thread so that it is able to wake up and consume the result.
 
 ## consumeResultOrInterrupt ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1268-L1285))
 
