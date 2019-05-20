@@ -22,11 +22,13 @@ Called by a thread that is about to execute _its own_ task, to cancel its queue 
 
 ## cancelBecauseThrowing ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1230-L1239))
 
-Called by a thread that was holding the lock and executing tasks but is throwing for some reason, such as some other thread's task or guard throwing an Error, and is therefore forced to abandon waiting for its own task's turn. It _should_ still be in the `WAITING` state at this point, but we check just to be sure.
+Called by a thread that was holding the lock and executing tasks but is throwing for some reason, such as some other thread's task or guard throwing an Error, and is therefore forced to abandon waiting for its own task's turn. It should still be in the `WAITING` state at this point, but we check anyway just to simplify the reasoning.
 
 ## cancelWithoutExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1241-L1253))
 
-_TODO_
+Attempts to atomically cancel the current thread's node, which may or may not succeed because another thread may be executing this node's task concurrently. Of the three private `cancel` methods, this is the only one called while **not** holding the lock, and therefore it must signal (unpark) another waiting thread **if** it successfully transitions its node from `WAITING` to `CANCELLED` (the others will take care of it after releasing the lock).
+
+Note that proving this method is only called while not holding the lock requires looking a couple steps up the call stack. It is called by `consumeResult` only if the `cancelIfNotExecuted` parameter is `true`, which is only the case when not holding the lock.
 
 ## beginExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1255-L1259))
 
