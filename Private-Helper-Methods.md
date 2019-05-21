@@ -57,7 +57,13 @@ _Related issue: [#1](https://github.com/jsampson/guarded-executor/issues/1)_
 
 ## consumeResult ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1287-L1327))
 
-_TODO_
+Attempts to atomically consume the result of executing this thread's task in another thread. The main body of this method is a loop looking at the `status` field:
+
+1. `EXECUTING` means another thread has already started executing our task, so we have to wait for it, ignoring any interrupts or timeouts, in order to satisfy [the class contract](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L249-L251) saying that an interrupt or timeout guarantees that the task has **not** been executed. Therefore we simply park and then check the node status again.
+2. `RETURNED` or `THREW` means another thread has finished executing our task, so we can null out the `taskOrResult` field to help the garbage collector and then go ahead and return or throw.
+3. `WAITING` means that another thread has not started executing our task, so we check the `cancelIfNotExecuted` parameter:
+    * `false` means that we immediately return `NOT_EXECUTED_YET` and leave the node alone.
+    * `true` means that we _attempt_ to cancel the node before returning. This must be done atomically, again in order to satisfy the class contract. If it succeeds, then no other thread will ever execute the node, and we can return. If it fails, we must re-read the status and try again, because it might mean that another thread has concurrently begun to execute our task.
 
 ## tryAcquireLock ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1329-L1336))
 
