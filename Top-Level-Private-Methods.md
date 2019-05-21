@@ -32,8 +32,18 @@ This is the simplest of the four methods in this section, since it only attempts
 
 ## doExecuteInterruptibly ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L800-L851))
 
-_TODO_
+This method handles guards and interrupts but not timeouts. This method's implementation is exactly like that for `doExecuteWithTimeout` if you imagine `time` to be &infin;:
+
+* The call to `initialAcquireAndExecute` will never return `NOT_EXECUTED_YET` because `time > 0` is always true.
+* The three timing-related variables are unnecessary.
+* If it existed, `remainingNanos` would always be &infin; and therefore `remainingNanos <= 0` would always be false the `remainingNanos > SPIN_FOR_TIMEOUT_THRESHOLD` would always be true.
 
 ## doExecuteUninterruptibly ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L853-L906))
 
-_TODO_
+This method does not handle guards, interrupts, or timeouts. It only submits a task for execution and waits uninterruptibly for it to be executed. Its code is nearly the same as that for `doExecuteInterruptibly` with the following differences:
+
+* It does not check the interrupt status on entry.
+* It passes `null` wherever a guard is expected.
+* It tracks the interrupt status in a variable and restores it in a `finally` block so that no interrupts are lost.
+* It checks and clears the interrupt status before parking.
+* It calls `consumeResult` instead of `consumeResultOrInterrupt`.
