@@ -22,7 +22,9 @@ The rest of this method is a loop that alternates between attempting to acquire 
 
 At this point, we know that we want to park until another thread executes the given task or releases the lock and selects this thread to signal. First we need to figure out how long to park based on the desired timeout. The `startedTiming` variable allows us to avoid the expense of calling `System.nanoTime()` unless absolutely necessary. This behavior is described [in the class javadoc](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L104-L106). We know that `time > 0`, so `remainingNanos` is guaranteed to start out positive as well. On each subsequent trip through the loop, the `elapsedNanos` are calculated and accounted for based on just the time since the last trip through the loop. Checking that `elapsedNanos > 0` is probably unnecessary, but some platforms have been known to have non-monotonic `nanoTime()` clocks.
 
-_TODO_
+Once `remainingNanos <= 0`, we are almost ready to throw TimeoutException. However, [the class javadoc promises](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L249-L251) that a thrown TimeoutException guarantees that the task has not been, and never will be, executed. Therefore we have to attempt to atomically cancel the node by calling `consumeResult(currentNode, true)`, and if that returns a value we have to return it instead of throwing TimeoutException.
+
+Now, since `remainingNanos > 0`, it's time to park (unless the time is so small that it's not worth parking). Once `parkNanos()` returns, we don't know anything in particular about _why_ it returned&mdash;it could be spurious, or could be an interrupt, or could be a signal from another thread, so we have a few things to check. `consumeResultOrInterrupt` takes care of interrupts as well as having been signaled by another thread that executed this thread's task, in which case this method returns the result and we're done. Otherwise, the loop continues and attempts to acquire the lock again.
 
 ## doExecuteImmediately ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L773-L798))
 
