@@ -28,7 +28,7 @@ Now, since `remainingNanos > 0`, it's time to park (unless the time is so small 
 
 ## doExecuteImmediately ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L773-L798))
 
-_TODO_
+This is the simplest of the four methods in this section, since it only attempts to acquire the lock once and never blocks. It simply delegates to `initialAcquireAndExecute` with `addToQueue = false`. That call either returns `NOT_EXECUTED_YET` to indicate that the lock could not be acquired or the guard was not satisfied; or it returns or throws whatever the guard or task did. If the task was not executed, this method throws TimeoutException because there's no other way to communicate that fact to the caller.
 
 ## doExecuteInterruptibly ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L800-L851))
 
