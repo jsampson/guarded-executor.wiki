@@ -1,5 +1,23 @@
 ## doExecuteWithTimeout ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L686-L771))
 
+This is the most general and complicated of the four methods in this section, since it handles waiting for a guard, enforcing a timeout, and servicing interrupts. There's not much remaining opportunity for factoring it into smaller methods, given the number of local variables and return paths.
+
+The first thing this method does is to check for interrupts. In general, interruptible methods are expected to throw InterruptedException if there is any pending interrupt on entry.
+
+Next, we attempt to acquire the lock and execute the given task immediately if possible without blocking. The `initialAcquireAndExecute` method handles both acquiring and releasing the lock, and executing any tasks with satisfied guards up to and including the current one, when the current thread does not yet have its own node on the queue. The last parameter determines whether to add the given task to the queue if it is not executed yet. By passing `time > 0`, this method behaves exactly like `doExecuteImmediately` if given a zero or negative timeout (except that this method also checks for interrupts at the beginning).
+
+There are multiple possible return paths from `initialAcquireAndExecute`:
+
+1. It can return the `NOT_EXECUTED_YET` sentinel value, if the lock could not be acquired _or_ if the guard was not yet satisfied, but a new node has not been added to the queue. At this point, this can only happen if `time <= 0`, so we simply throw TimeoutException right away.
+2. It can return a new Node instance that has just been added to the queue, in which case we continue on with the rest of this method.
+3. It can return whatever the given task returned when executed, possibly `null` or any other object, but **not** possibly a Node instance or `NOT_EXECUTED_YET` since those are private to GuardedExcecutor's internals. This method then simply returns that value.
+4. It can throw whatever the given guard or task threw, which is automatically propagated from this method.
+5. It can throw RejectedExecutionException if it detects reentrancy, which is likewise propagated from this method.
+
+At this point, if this method has not yet returned or thrown anything, then we are sure to have a new Node instance on the queue and we know that `time > 0` (because otherwise we would have thrown TimeoutException already).
+
+The rest of this method is a loop that alternates between attempting to acquire the lock and parking. Even though we just tried to acquire the lock at the top of the method, the loop has to start with attempting to acquire the lock again (rather than parking first) because this thread was not yet on the queue during the initial attempt. It is possible that another thread will have just released the lock, but didn't know to unpark this thread because it wasn't on the queue.
+
 _TODO_
 
 ## doExecuteImmediately ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L773-L798))
