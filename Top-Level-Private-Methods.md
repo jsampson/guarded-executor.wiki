@@ -18,6 +18,10 @@ At this point, if this method has not yet returned or thrown anything, then we a
 
 The rest of this method is a loop that alternates between attempting to acquire the lock and parking. Even though we just tried to acquire the lock at the top of the method, the loop has to start with attempting to acquire the lock again (rather than parking first) because this thread was not yet on the queue during the initial attempt. It is possible that another thread will have just released the lock, but didn't know to unpark this thread because it wasn't on the queue.
 
+`subsequentAcquireAndExecute` has a similar contract to `initialAcquireAndExecute` except that it is tied to an existing node rather than possibly adding one. Therefore it has fewer return paths&mdash;either returning `NOT_EXECUTED_YET`, indicating we should continue with the loop, or throwing or returning whatever the guard or task did, which gets propagated or returned from this method.
+
+At this point, we know that we want to park until another thread executes the given task or releases the lock and selects this thread to signal. First we need to figure out how long to park based on the desired timeout. The `startedTiming` variable allows us to avoid the expense of calling `System.nanoTime()` unless absolutely necessary. This behavior is described [in the class javadoc](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L104-L106). We know that `time > 0`, so `remainingNanos` is guaranteed to start out positive as well. On each subsequent trip through the loop, the `elapsedNanos` are calculated and accounted for based on just the time since the last trip through the loop. Checking that `elapsedNanos > 0` is probably unnecessary, but some platforms have been known to have non-monotonic `nanoTime()` clocks.
+
 _TODO_
 
 ## doExecuteImmediately ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L773-L798))
