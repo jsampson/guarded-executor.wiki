@@ -1,4 +1,4 @@
-## unparkAnotherThreadIfNecessary ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1157-L1188))
+## unparkAnotherThreadIfNecessary ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1157-L1188))
 
 Called by a thread that has recently released the lock ([releaseLock](#releaselock-code)), or has just cancelled its own node outside of holding the lock ([cancelWithoutExecuting](#cancelwithoutexecuting-code)), and therefore needs to ensure that another thread, later in the queue than itself, will wake up and continue executing all the later nodes. The cancellation case is needed because the thread itself may have just been awakened by another thread in this same method, and therefore needs to pass along the implicit signal to yet another thread.
 
@@ -8,7 +8,7 @@ The queue may grow longer during the traversal, with nodes being added past the 
 
 The racy read of `node.thread` when unparking the first waiting thread is safe because it can only be null if the thread in question has just transitioned out of the waiting state somehow. Either it has been executed, and the executing thread is now responsible for propagating the implicit signal; or it has cancelled its node without executing, and will proceed into this method itself.
 
-## addNewNodeAtTail ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1190-L1219))
+## addNewNodeAtTail ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1190-L1219))
 
 The addNewNodeAtTail method may be called with or without holding the lock. It instantiates a new Node and then atomically inserts it at the tail of the queue.
 
@@ -16,25 +16,25 @@ Up until creating a Node, the Runnable and Supplier options for the task are pas
 
 After constructing the Node, this method goes into an idiomatic compareAndSet loop, repeating until it succeeds in atomically setting the tail to the new node, with its `prev` field pointing directly at the immediately preceding tail value. See the [Node Class](Internal-Data-Structures#node-class-code) section for discussion of Node field visibility.
 
-## cancelBeforeExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1221-L1228))
+## cancelBeforeExecuting ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1221-L1228))
 
 Called by a thread that is about to execute _its own_ task, to cancel its queue node so that _no other_ threads will execute it. The calling thread can only decide to execute its own task if it is holding the lock and its node is currently in the `WAITING` state, so it is legal to simply transition it into `CANCELLED`.
 
-## cancelBecauseThrowing ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1230-L1239))
+## cancelBecauseThrowing ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1230-L1239))
 
 Called by a thread that was holding the lock and executing tasks but is throwing for some reason, such as some other thread's task or guard throwing an Error, and is therefore forced to abandon waiting for its own task's turn. It should still be in the `WAITING` state at this point, but we check anyway just to simplify the reasoning.
 
-## cancelWithoutExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1241-L1253))
+## cancelWithoutExecuting ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1241-L1253))
 
 Attempts to atomically cancel the current thread's node, which may or may not succeed because another thread may be executing this node's task concurrently. Of the three private `cancel` methods, this is the only one called while **not** holding the lock, and therefore it must signal (unpark) another waiting thread **if** it successfully transitions its node from `WAITING` to `CANCELLED` (the others will take care of it after releasing the lock).
 
 Note that proving this method is only called while not holding the lock requires looking a couple steps up the call stack. It is called by `consumeResult` only if the `cancelIfNotExecuted` parameter is `true`, which is only the case when not holding the lock.
 
-## beginExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1255-L1259))
+## beginExecuting ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1255-L1259))
 
 Attempts to atomically transition the given node (which always belongs to _another_ thread) from `WAITING` to `EXECUTING`, which effectively locks the node itself against any other state transitions until the current thread later calls `endExecuting`. The only way that this can fail (returning `false`) is when the other thread cancels the node concurrently, because this method is only called while holding the lock and immediately after checking that the node's status is `WAITING`, so we know that it has not already been executed and the current thread is the only one that can execute it now.
 
-## endExecuting ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1261-L1266))
+## endExecuting ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1261-L1266))
 
 Communicates the execution result back to the thread owning the given node, which is only done while holding the lock shortly after having called `beginExecuting` so that the node's status is known to be `EXECUTING`. The precise order of the four statements is important:
 
@@ -43,7 +43,7 @@ Communicates the execution result back to the thread owning the given node, whic
 3. Change the status with a volatile write (`node.status = ...`), which which makes the preceding non-volatile write visible to the other thread.
 4. Unpark the other thread so that it is able to wake up and consume the result.
 
-## consumeResultOrInterrupt ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1268-L1285))
+## consumeResultOrInterrupt ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1268-L1285))
 
 This is an interruptible wrapper around `consumeResult`, which is not itself interruptible. It is only called when **not** holding the lock, right after being unparked and before attempting to acquire the lock again. If the current thread has been interrupted _or_ its task has already been executed by another thread, there's no need to reacquire the lock. There are three paths through this method:
 
@@ -55,14 +55,14 @@ This is an interruptible wrapper around `consumeResult`, which is not itself int
 
 _Related issue: [#1](https://github.com/jsampson/guarded-executor/issues/1)_
 
-## consumeResult ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1287-L1327))
+## consumeResult ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1287-L1327))
 
 _TODO_
 
-## tryAcquireLock ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1329-L1336))
+## tryAcquireLock ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1329-L1336))
 
 _TODO_
 
-## releaseLock ([code](https://github.com/jsampson/guarded-executor/blob/a01260b26f4566510fa75fa48c516b7e0c2e850b/src/main/java/guardedexecutor/GuardedExecutor.java#L1338-L1342))
+## releaseLock ([code](https://github.com/jsampson/guarded-executor/blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1338-L1342))
 
 _TODO_
