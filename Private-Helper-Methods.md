@@ -67,8 +67,8 @@ Attempts to atomically consume the result of executing this thread's task in ano
 
 ## tryAcquireLock ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1329-L1336))
 
-_TODO_
+Attempts to atomically acquire the lock, which will fail if another thread is already holding it. The `exclusiveOwnerThread` field inherited from AbstractOwnableSynchronizer is not volatile, and by convention it is simply set to the current thread immediately after successfully acquiring the lock.
 
 ## releaseLock ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1338-L1342))
 
-_TODO_
+Atomically releases the lock, which is simply done with a volatile write since it is only called when we already hold the lock in the current thread. The `exclusiveOwnerThread` field must be nulled immediately before releasing the lock so that the visibility of the null value piggybacks on the volatile write of `state` (which doesn't apply in `tryAcquireLock` since setting the owner happens _after_ the volatile write). Finally, another thread must be awakened to continue working through the queue in case any tasks are waiting after the current thread's queue position, which must happen after the volatile write of `state` so that the awakened thread has a chance to acquire the lock itself.
