@@ -1,4 +1,4 @@
-## doExecuteWithTimeout ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L686-L771))
+## doExecuteWithTimeout ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L686-L768))
 
 This is the most general and complicated of the four methods in this section, since it handles waiting for a guard, enforcing a timeout, and servicing interrupts. There's not much remaining opportunity for factoring it into smaller methods, given the number of local variables and return paths.
 
@@ -26,11 +26,11 @@ Once `remainingNanos <= 0`, we are almost ready to throw TimeoutException. Howev
 
 Now, since `remainingNanos > 0`, it's time to park (unless the time is so small that it's not worth parking). Once `parkNanos()` returns, we don't know anything in particular about _why_ it returned&mdash;it could be spurious, or could be an interrupt, or could be a signal from another thread, so we have a few things to check. `consumeResultOrInterrupt` takes care of interrupts as well as having been signaled by another thread that executed this thread's task, in which case this method returns the result and we're done. Otherwise, the loop continues and attempts to acquire the lock again.
 
-## doExecuteImmediately ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L773-L798))
+## doExecuteImmediately ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L770-L794))
 
 This is the simplest of the four methods in this section, since it only attempts to acquire the lock once and never blocks. It simply delegates to `initialAcquireAndExecute` with `addToQueue = false`. That call either returns `NOT_EXECUTED_YET` to indicate that the lock could not be acquired or the guard was not satisfied; or it returns or throws whatever the guard or task did. If the task was not executed, this method throws TimeoutException because there's no other way to communicate that fact to the caller.
 
-## doExecuteInterruptibly ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L800-L851))
+## doExecuteInterruptibly ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L796-L844))
 
 This method handles guards and interrupts but not timeouts. This method's implementation is exactly like that for `doExecuteWithTimeout` if you imagine `time` to be &infin;:
 
@@ -38,7 +38,7 @@ This method handles guards and interrupts but not timeouts. This method's implem
 * The three timing-related variables are unnecessary.
 * If it existed, `remainingNanos` would always be &infin; and therefore `remainingNanos <= 0` would always be false the `remainingNanos > SPIN_FOR_TIMEOUT_THRESHOLD` would always be true.
 
-## doExecuteUninterruptibly ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L853-L906))
+## doExecuteUninterruptibly ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L846-L896))
 
 This method does not handle guards, interrupts, or timeouts. It only submits a task for execution and waits uninterruptibly for it to be executed. Its code is nearly the same as that for `doExecuteInterruptibly` with the following differences:
 
