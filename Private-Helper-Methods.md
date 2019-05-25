@@ -47,13 +47,12 @@ Communicates the execution result back to the thread owning the given node, whic
 
 This is an interruptible wrapper around `consumeResult`, which is not itself interruptible. It is only called when **not** holding the lock, right after being unparked and before attempting to acquire the lock again. If the current thread has been interrupted _or_ its task has already been executed by another thread, there's no need to reacquire the lock. There are three paths through this method:
 
-1. If the thread has been interrupted **and** its task has been executed, we prefer to return the result and ignore the interrupt (restoring the thread's interrupt status so that the interrupt is not lost). There are a couple of reasons for this choice:
-    * If the task (or guard) threw anything, then `consumeResult` will throw a CancellationException itself, ignoring the interrupt. It is consistent for the normal return case to do the same.
-    * If the user were using ReentrantLock instead of GuardedExecutor, it would finish its work once started, without responding to interrupts.
+1. If the thread has been interrupted **and** its task has been executed, we prefer to return the result (or propagate the thrown exception) and ignore the interrupt, restoring the thread's interrupt status so that the interrupt is not lost.
 2. If the thread has been interrupted and its task has **not** been executed, we go ahead and throw InterruptedException.
 3. If the thread has not been interrupted, we simply delegate to `consumeResult` (which is not itself interruptible).
 
-_Related issue: [#1](https://github.com/jsampson/guarded-executor/issues/1)_
+We prefer to return the executed result rather than responding to a pending interrupt in order to satisfy [the class contract](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L249-L251) saying that an interrupt or timeout guarantees that the task has **not** been executed. This is necessary for higher-level abstractions to be built on top of GuardedExecutor in a natural way. See further discussion on 
+[Issue #1](https://github.com/jsampson/guarded-executor/issues/1) (_closed_).
 
 ## consumeResult ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1266-L1306))
 
