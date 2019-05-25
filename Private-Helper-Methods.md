@@ -12,8 +12,6 @@ The racy read of `node.thread` when unparking the first waiting thread is safe b
 
 The addNewNodeAtTail method may be called with or without holding the lock. It instantiates a new Node and then atomically inserts it at the tail of the queue.
 
-Up until creating a Node, the Runnable and Supplier options for the task are passed around in separate parameters, exactly one of which is non-null. When creating a Node in this method, those two options get collapsed into a single field of type Object. This means that if the given task happens to implement _both_ Runnable _and_ Supplier, execution of the task becomes potentially ambiguous. No one should ever do this, but we avoid surprising outcomes just in case, by checking and throwing an exception before constructing the Node.
-
 After constructing the Node, this method goes into an idiomatic compareAndSet loop, repeating until it succeeds in atomically setting the tail to the new node, with its `prev` field pointing directly at the immediately preceding tail value. See the [Node Class](Internal-Data-Structures#node-class-code) section for discussion of Node field visibility.
 
 ## cancelBeforeExecuting ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1193-L1200))
