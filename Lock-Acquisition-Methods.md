@@ -1,4 +1,4 @@
-## initialAcquireAndExecute ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L912-L979))
+## initialAcquireAndExecute ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L902-L968))
 
 This method contains the entire scope in which the lock might be held, when the current thread does not yet have a node on the queue. It is split into four outermost branches:
 
@@ -9,7 +9,7 @@ This method contains the entire scope in which the lock might be held, when the 
 
 _TODO_
 
-## subsequentAcquireAndExecute ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L981-L1026))
+## subsequentAcquireAndExecute ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L970-L1014))
 
 This method contains the entire scope in which the lock might be held, when the current thread already has a node on the queue.
 
