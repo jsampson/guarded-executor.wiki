@@ -15,11 +15,15 @@ That is, `head` is the earliest node in the entire queue. Its `prev` link is kno
 
 ## executeTasksUpTo ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1020-L1026))
 
-_TODO_
+Executes any tasks, up to and including `last`, whose guards are satisfied, in strictly fair order: The first task executed is the earliest task in the queue with a satisfied guard, the second task executed is the earliest task in the queue whose guard is satisfied given the effects of the first (which may be _earlier_ in the queue than the first), and so on, until no such tasks remain with satisfied guards. Even after `last` itself is executed, earlier tasks continue to be executed until none remain to be executed.
+
+The `priorLast` parameter is an optimization. If given, it indicates that this method was previously called with the given `priorLast` value as its `last` parameter, without releasing the lock in between, such that all eligible tasks up to and including `priorLast` have already been executed.
+
+This method itself simply calls out to the next three methods in order, which do the real work. The `next` fields of all nodes have no meaning outside of these methods, so we start by setting them up based on the `prev` field from `last` going backwards, and end by cleaning them up and removing completed nodes from the queue.
 
 ## updateNextLinksUpTo ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1028-L1040))
 
-_TODO_
+Traverses backwards from `last`, initializing each node's `next` field to point to the following node in the queue. The earliest node discovered is returned as `head`. Neither field is volatile, but `prev` is initialized before a node is added atomically to the queue, and both fields are only modified while holding the lock, so there is no risk of any data races.
 
 ## executeTasksFromHead ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1042-L1120))
 
@@ -27,4 +31,6 @@ _TODO_
 
 ## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1122-L1139))
 
-_TODO_
+Traverses all the way from `head` to `last`, clearing out the `next` links that were set by `updateNextLinksUpTo`. Along the way, also updates `prev` links to skip over any nodes that are now completed (executed or cancelled). This is the only place that the queue structure is modified, other than adding new nodes at the tail.
+
+We don't bother putting this in a `finally` block, because neither of these actions is essential for correctness. The `next` links are ignored outside of these methods, and will be reset based on `prev` the next time through. They don't even matter for garbage collection, because nothing points to the head node once its thread has returned. Likewise, if a completed node is left in the queue, it will be ignored due to its `status` field value everywhere else. The node itself won't be garbage collected, but its guard and task will be because they are nulled out elsewhere.
