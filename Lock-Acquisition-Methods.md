@@ -17,6 +17,8 @@ The body of the `try` block proceeds in three steps:
 
 ## subsequentAcquireAndExecute ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L970-L1014))
 
-This method contains the entire scope in which the lock might be held, when the current thread already has a node on the queue.
+This method contains the entire scope in which the lock might be held, when the current thread already has a node on the queue. The logic is therefore similar to the preceding method, with the following differences:
 
-_TODO_
+* The branches for checking reentrancy and adding a node are gone.
+* After acquiring the lock, we must check whether any other thread has already executed this thread's task, and return the consumed result. There are other places in the code where this is checked as well, without holding the lock, but it can always happen concurrently as long as we're not holding the lock, so we have to check again whenever we acquire the lock.
+* Since we already have a definite position in the queue, there's no need to execute any tasks again after checking the current guard.
