@@ -138,7 +138,7 @@ Handling a waiting node:
         * Invariant 5 is satisfied because the consequent *k* is true.
         * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬s*C*.
 * At this point, we know ¬e*C* ∧ (c*C* ∨ s*C*).
-* _TODO_: Continue from here. Also need an invariant that ensures that *C* = *R* = *L* ⇒ ¬*k*. Also need to demonstrate a halting condition (e.g. each pass through `for` gets closer to end; each pass through `while` has fewer waiting nodes and returns if there are none).
+* _TODO_: Continue proving [L1086-L1110](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1086-L1110). Also need an invariant that ensures something like *k* ⇒ *R* < *C*. Also need to demonstrate a halting condition (e.g. each pass through `for` gets closer to end; each pass through `while` has fewer waiting nodes and returns if there are none).
 
 ## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1122-L1139))
 
