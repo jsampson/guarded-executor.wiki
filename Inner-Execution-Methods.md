@@ -27,6 +27,8 @@ Traverses backwards from `last`, initializing each node's `next` field to point 
 
 ## executeTasksFromHead ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1042-L1120))
 
+The is possibly the trickiest method in the whole class; it is certainly the longest, and with the most internal branching. Luckily it is also essentially single-threaded. All of the `prev` and `next` links are left unchanged, so the portion of the queue that we're manipulating is essentially constant. The only thing that can happen to any of these nodes concurrently is for a `WAITING` node to transition to `CANCELLED` if a waiting thread is interrupted or times out, which is accounted for when evaluating each guard and when executing any task.
+
 _TODO_
 
 ## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1122-L1139))
