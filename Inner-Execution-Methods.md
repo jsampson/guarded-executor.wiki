@@ -84,6 +84,11 @@ Invariants:
 
 Proof:
 
+* If any node *X* transitions from w*X* to c*X* concurrently:
+    * Invariants 1 and 3 are unaffected since they don't mention node statuses.
+    * Invariant 2 is unaffected because none of the nodes in the set have w*X*.
+    * Invariant 4 is preserved because c*X* still satisfies the condition.
+    * Invariant 5 is preserved because the antecedent either stays true or becomes false, ensuring the truth of the implication.
 * *R* is initialized to *H*, and therefore [*H*,*R*) is empty, satisfying invariants 1 and 2.
 * To initialize *S* inside the `while` loop:
     * The first time through the `while` loop, if *P* ≠ ∅ then *S* is initialized to the next node after *P* and *P* is set to ∅ for all subsequent times through the loop.
