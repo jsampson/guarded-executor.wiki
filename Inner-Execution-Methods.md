@@ -29,6 +29,8 @@ Traverses backwards from `last`, initializing each node's `next` field to point 
 
 The is possibly the trickiest method in the whole class; it is certainly the longest, and with the most internal branching. Luckily it is also essentially single-threaded. All of the `prev` and `next` links are left unchanged, so the portion of the queue that we're manipulating is essentially constant. The only thing that can happen to any of these nodes concurrently is for a `WAITING` node to transition to `CANCELLED` if a waiting thread is interrupted or times out, which is accounted for when evaluating each guard and when executing any task.
 
+These factors suggest that this is a good place to try some more formal reasoning.
+
 Definitions:
 
 * *H* ≡ `head`
@@ -72,7 +74,7 @@ Preconditions:
 
 Postcondition:
 
-1. ∀*X*∈[*H*,*L*]: ¬e*X* ∧ ¬(w*X* ∧ s*X*)
+1. ∀*X*∈[*H*,*L*]: ¬e*X* ∧ ¬(w*X* ∧ s*X*) _unless an Error is thrown_
 
 Invariants:
 
@@ -100,7 +102,8 @@ Proof:
         * Invariants 1 and 2 then imply invariants 3 and 4, respectively.
 * At the start of the `for` loop, *k* is initialized to false and *C* is initialized to *S*, so [*S*,*C*) is empty, satisfying invariants 5 and 6.
 * Inside the `for` loop, we check the status of node *C*:
-    * If w*C*: _TODO_
+    * If w*C*:
+        * _See below, "Handling a waiting node"._
     * If ¬w*C*:
         * If *C* = *R*, then *R* is set to the next node after *C*.
         * If *C* = *L*, that next node is null, violating invariant 1, but then we end the `for` loop and break the `while` loop, returning from the method immediately. Invariants 4 and 6, together with the fact that *C* = *L* ∧ ¬w*C*, imply the postcondition. 
@@ -109,6 +112,32 @@ Proof:
             * If *C* = *R*, so that both are advancing to the same next node *N*:
                 * Invariant 1 is preserved because *R* < *N*.
                 * Invariant 2 is preserved because the condition is already true for all nodes up to *R*, and the only node being added to the range [*H*,*R*) is *C*. Precondition 1, together with the fact that we're not in one of the two `beginExecuting`/`endExecuting` regions of this method, guarantees that ¬e*C*, and the branch condition here guarantees that ¬w*C*.
+            * Invariant 5 is preserved because there is no new node in the range with w*X*.
+            * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬w*C*.
+
+Handling a waiting node:
+
+* From this point until we call `beginExecuting`, the node *C* could transition from w*C* to c*C* at any moment. If the node is cancelled, then `guard` _might_ be `null`. Therefore the `satisfied` variable really indicates c*C* ∨ s*C* rather than just s*C*.
+* First, if x*C* then we catch the throwable *t* and attempt to transition to e*C* and then t*C* by calling `beginExecuting` and then immediately `endExecuting`, satisfying rule 3.
+    * If *t* is an `Error` then we propagate it to the caller, satisfying the postcondition.
+    * Otherwise, at this point either we successfully transitioned to t*C* or the node concurrently transitioned to c*C*, so we have x*C* ∧ (t*C* ∨ c*C*), which implies ¬e*C* ∧ ¬w*C*.
+    * If *C* = *R*, then *R* is set to the next node after *C*.
+    * If *C* = *L*, that next node is null, violating invariant 1, but then we end the `for` loop and break the `while` loop, returning from the method immediately. Invariants 4 and 6, together with the fact that *C* = *L* ∧ ¬w*C*, imply the postcondition. 
+    * If *C* ≠ *L*, then we will continue with the `for` loop, advancing *C* to the next node as well.
+        * Invariants 3 and 4 are unaffected because only *C* and *R* are changing.
+        * If *C* = *R*, so that both are advancing to the same next node *N*:
+            * Invariant 1 is preserved because *R* < *N*.
+            * Invariant 2 is preserved because the condition is already true for all nodes up to *R*, and the only node being added to the range [*H*,*R*) is *C*, for which we know that ¬e*C* ∧ ¬w*C*.
+        * Invariant 5 is preserved because there is no new node in the range with w*X*.
+        * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬w*C*.
+* Next, we check `!satisified`, which means ¬(c*C* ∨ s*C*), or equivalently, ¬c*C* ∧ ¬s*C*. We also know that ¬x*C*. However, the node could transition to c*C* concurrently, so that becomes ¬s*C* ∧ ¬x*C*, which is equivalent to u*C*. We also know that ¬e*C* based on precondition 1 plus not being inside a `beginExecuting`/`endExecuting` region.
+    * In this case, we set `k` to true and continue to the next node.
+    * If *C* = *L* then there is no next node, and we will exit the `for` loop and then break the `while` loop, returning from the method. Invariants 4 and 6, together with the fact that *C* = *L* ∧ ¬s*C*, imply the postcondition.
+    * If *C* ≠ *L* then *C* is advanced to the next node *N*.
+        * Invariants 1 through 4 are unaffected because only *C* and *k* have changed.
+        * Invariant 5 is satisfied because the consequent *k* is true.
+        * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬s*C*.
+* _TODO_*
 
 ## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1122-L1139))
 
