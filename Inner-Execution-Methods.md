@@ -142,7 +142,24 @@ Handling a waiting node:
         * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬s*C*.
         * Invariant 7 is satisfied because *R* stays the same while *C* advances, ensuring *R* < *C*.
 * At this point, we know ¬e*C* ∧ (c*C* ∨ s*C*).
-* _TODO_: Continue proving [L1086-L1110](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1086-L1110).
+* Next, if *C* = *R* then *R* is advanced to the next node after *C*.
+    * If there is no next node, this is null; but in that case we are definitely returning without repeating any of the loops, because *C* = *R* ⇒ ¬*k* by invariant 7, and therefore, whether or not the task is executed, we fall off the end of the `for` loop, break the `while` loop, and return immediately (postconditions argued later).
+    * Otherwise, invariant 1 is preserved because *H* ≤ *R*<sub>old</sub> < *R*<sub>new</sub>.
+    * Invariant 2 is preserved because the only new node in [*H*,*R*<sub>new</sub>) is *C*, which is about to be executed (resulting in r*C* or t*C*) unless it has been cancelled (c*C*).
+    * Invariants 3 through 6 are preserved because *H*, *S*, *C*, and *k* are unchanged.
+    * Invariant 7 is preserved because *C* = *R*<sub>old</sub> ⇒ ¬*k* and *k* stays false.
+* Finally, we arrive at executing *C*'s task. At this point, we know that w*C* ∨ c*C*.
+    * If c*C*:
+        * The execution block is passed over, and the `for` loop is continued.
+        * If *C* = *L* then there is no next node and we return immediately. Invariants 4 and 6, together with the facts that *C* = *L* ∧ c*C*, imply the postcondition.
+        * If *C* ≠ *L* then *C* is advanced to the next node *N*.
+            * Invariants 1 through 4 are unaffected because only *C* has changed.
+            * Invariant 5 is preserved because the only node added to [*S*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, for which we know ¬w*C*<sub>old</sub>.
+            * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, for which we know that ¬e*C*<sub>old</sub> ∧ ¬w*C*<sub>old</sub>.
+            * Invariant 7 is preserved because *k* and *R* are unchanged, and if *R* < *C*<sub>old</sub> then *R* < *C*<sub>old</sub> < *C*<sub>new</sub>.
+    * If w*C*:
+        * The `beginExecuting` call succeeds in transitioning from w*C* to e*C*.
+        * _TODO_: Continue proving [L1090-L1109](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1090-L1109).
 
 Loop termination conditions:
 
