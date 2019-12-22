@@ -36,33 +36,51 @@ Definitions:
 * *L* ≡ `last` (where `last` is implicit)
 * *P* ≡ `priorLast`
 * *S* ≡ `startingPoint`
+* *C* ≡ `curr`
+* *k* ≡ `skipped` (boolean)
 * ∅ ≡ `null`
 * c*X* ≡ *X* has completed (it has been executed or cancelled)
 * r*X* ≡ *X* is ready for execution (it is waiting and either has no guard or its guard is satisfied)
+* ∀*X*: c*X* ⇒ ¬r*X*
+* ∀*X*: r*X* ⇒ ¬c*X*
 * *X* < *Y* ≡ *Y* is reachable by following one or more `next` links starting from *X*
 * [*X*,*Z*] ≡ the set of all nodes *Y* such that *X* ≤ *Y* ≤ *Z*
 * [*X*,*Z*) ≡ the set of all nodes *Y* such that *X* ≤ *Y* < *Z*
 
 Preconditions:
 
-* *H* ≠ ∅ ∧ *L* ≠ ∅ ∧ *H* ≤ *L*
-* ¬∃*X*: *X* < *H*
-* ¬∃*X*: *L* < *X*
-* *P* ≠ ∅ ⇒ *H* ≤ *P* < *L* ∧ ∀*X*∈[*H*,*P*]: ¬r*X*
+1. *H* ≠ ∅
+2. *L* ≠ ∅
+3. *H* ≤ *L*
+4. ¬∃*X*: *X* < *H*
+5. ¬∃*X*: *L* < *X*
+6. *P* ≠ ∅ ⇒ *H* ≤ *P* < *L* ∧ ∀*X*∈[*H*,*P*]: ¬r*X*
+
+Postcondition:
+
+1. ∀*X*∈[*H*,*L*]: ¬r*X*
 
 Invariants:
 
-* *H* ≤ *R* ∧ ∀*X*∈[*H*,*R*): c*X*
+1. *H* ≤ *R*
+2. ∀*X*∈[*H*,*R*): c*X*
+3. *H* ≤ *S*
+4. ∀*X*∈[*H*,*S*): ¬r*X*
+5. ¬*k* ⇒ ∀*X*∈[*S*,*C*): ¬r*X*
 
-When *X* is executed:
+Conditions prior to executing *X*:
 
-* r*X* ∧ ∀*Y*∈[*H*,*X*): ¬r*Y*
+1. r*X*
+2. ∀*Y*∈[*H*,*X*): ¬r*Y*
 
-Postconditions:
+Proof:
 
-* ∀*X*∈[*H*,*L*]: ¬r*X*
-
-_TODO_
+1. *R* is initialized to *H*, and therefore [*H*,*R*) is empty, satisfying invariants 1 and 2.
+2. To initialize *S* inside the `while` loop:
+    * The first time through the `while` loop, if *P* ≠ ∅ then *S* is initialized to the next node after *P* and *P* is set to ∅ for all subsequent times through the loop. By precondition 6, *H* ≤ *P* < *L* ∧ ∀*X*∈[*H*,*P*]: ¬r*X*, and therefore now *H* ≤ *P* < *S* ≤ *L* (satisfying invariant 3) and [*H*,*S*) = [*H*,*P*], so ∀*X*∈[*H*,*S*): ¬r*X* (satisfying invariant 4).
+    * Every subsequent time through the `while` loop, or if *P* = ∅ initially, then *S* is initialized to *R*. Invariants 1 and 2 then imply invariants 3 and 4, respectively.
+3. At the start of the `for` loop, *C* is initialized to *S*, so [*S*,*C*) is empty, satisfying invariant 5.
+4. _TODO_
 
 ## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1122-L1139))
 
