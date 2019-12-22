@@ -131,13 +131,14 @@ Handling a waiting node:
         * Invariant 5 is preserved because there is no new node in the range with w*X*.
         * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬w*C*.
 * Next, we check `!satisified`, which means ¬(c*C* ∨ s*C*), or equivalently, ¬c*C* ∧ ¬s*C*. We also know that ¬x*C*. However, the node could transition to c*C* concurrently, so that becomes ¬s*C* ∧ ¬x*C*, which is equivalent to u*C*. We also know that ¬e*C* based on precondition 1 plus not being inside a `beginExecuting`/`endExecuting` region.
-    * In this case, we set `k` to true and continue to the next node.
+    * In this case, we set *k* to true and continue to the next node.
     * If *C* = *L* then there is no next node, and we will exit the `for` loop and then break the `while` loop, returning from the method. Invariants 4 and 6, together with the fact that *C* = *L* ∧ ¬s*C*, imply the postcondition.
     * If *C* ≠ *L* then *C* is advanced to the next node *N*.
         * Invariants 1 through 4 are unaffected because only *C* and *k* have changed.
         * Invariant 5 is satisfied because the consequent *k* is true.
         * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬s*C*.
-* _TODO_*
+* At this point, we know ¬e*C* ∧ (c*C* ∨ s*C*).
+    * _TODO:_ Need to also have an invariant that ensures that *C* = *R* = *L* ⇒ ¬*k*
 
 ## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1122-L1139))
 
