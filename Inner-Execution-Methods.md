@@ -84,6 +84,7 @@ Invariants:
 4. ∀*X*∈[*H*,*S*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
 5. (∃*X*∈[*S*,*C*): w*X*) ⇒ *k*
 6. ∀*X*∈[*S*,*C*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
+7. *k* ⇒ *R* < *C*
 
 Proof:
 
@@ -100,7 +101,7 @@ Proof:
         * And [*H*,*S*) = [*H*,*P*], so ∀*X*∈[*H*,*S*): ¬e*X* ∧ ¬(w*X* ∧ s*X*), satisfying invariant 4.
     * Every subsequent time through the `while` loop, or if *P* = ∅ initially, then *S* is initialized to *R*.
         * Invariants 1 and 2 then imply invariants 3 and 4, respectively.
-* At the start of the `for` loop, *k* is initialized to false and *C* is initialized to *S*, so [*S*,*C*) is empty, satisfying invariants 5 and 6.
+* At the start of the `for` loop, *k* is initialized to false, satisfying invariant 7; and *C* is initialized to *S*, so [*S*,*C*) is empty, satisfying invariants 5 and 6.
 * Inside the `for` loop, we check the status of node *C*:
     * If w*C*:
         * _See below, "Handling a waiting node"._
@@ -114,6 +115,7 @@ Proof:
                 * Invariant 2 is preserved because the condition is already true for all nodes up to *R*, and the only node being added to the range [*H*,*R*) is *C*. Precondition 1, together with the fact that we're not in one of the two `beginExecuting`/`endExecuting` regions of this method, guarantees that ¬e*C*, and the branch condition here guarantees that ¬w*C*.
             * Invariant 5 is preserved because there is no new node in the range with w*X*.
             * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬w*C*.
+            * Invariant 7 is preserved because either *k* remains false, or *k* was true and therefore *R* < *C* before this branch, and therefore *R* stays the same while *C* advances, preserving *R* < *C*.
 
 Handling a waiting node:
 
@@ -130,6 +132,7 @@ Handling a waiting node:
             * Invariant 2 is preserved because the condition is already true for all nodes up to *R*, and the only node being added to the range [*H*,*R*) is *C*, for which we know that ¬e*C* ∧ ¬w*C*.
         * Invariant 5 is preserved because there is no new node in the range with w*X*.
         * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬w*C*.
+        * Invariant 7 is preserved because either *k* remains false, or *k* was true and therefore *R* < *C* before this branch, and therefore *R* stays the same while *C* advances, preserving *R* < *C*.
 * Next, we check `!satisified`, which means ¬(c*C* ∨ s*C*), or equivalently, ¬c*C* ∧ ¬s*C*. We also know that ¬x*C*. However, the node could transition to c*C* concurrently, so that becomes ¬s*C* ∧ ¬x*C*, which is equivalent to u*C*. We also know that ¬e*C* based on precondition 1 plus not being inside a `beginExecuting`/`endExecuting` region.
     * In this case, we set *k* to true and continue to the next node.
     * If *C* = *L* then there is no next node, and we will exit the `for` loop and then break the `while` loop, returning from the method. Invariants 4 and 6, together with the fact that *C* = *L* ∧ ¬s*C*, imply the postcondition.
@@ -137,8 +140,9 @@ Handling a waiting node:
         * Invariants 1 through 4 are unaffected because only *C* and *k* have changed.
         * Invariant 5 is satisfied because the consequent *k* is true.
         * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬s*C*.
+        * Invariant 7 is satisfied because *R* stays the same while *C* advances, ensuring *R* < *C*.
 * At this point, we know ¬e*C* ∧ (c*C* ∨ s*C*).
-* _TODO_: Continue proving [L1086-L1110](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1086-L1110). Also need an invariant that ensures something like *k* ⇒ *R* < *C*.
+* _TODO_: Continue proving [L1086-L1110](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1086-L1110).
 
 Loop termination conditions:
 
