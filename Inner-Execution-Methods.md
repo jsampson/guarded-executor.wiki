@@ -81,13 +81,14 @@ Invariants:
 3. *H* ≤ *S*
 4. ∀*X*∈[*H*,*S*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
 5. (∃*X*∈[*S*,*C*): w*X*) ⇒ *k*
+6. ∀*X*∈[*S*,*C*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
 
 Proof:
 
 * If any node *X* transitions from w*X* to c*X* concurrently:
     * Invariants 1 and 3 are unaffected since they don't mention node statuses.
     * Invariant 2 is unaffected because none of the nodes in the set have w*X*.
-    * Invariant 4 is preserved because c*X* still satisfies the condition.
+    * Invariants 4 and 6 are preserved because c*X* still satisfies the condition.
     * Invariant 5 is preserved because the antecedent either stays true or becomes false, ensuring the truth of the implication.
 * *R* is initialized to *H*, and therefore [*H*,*R*) is empty, satisfying invariants 1 and 2.
 * To initialize *S* inside the `while` loop:
@@ -97,11 +98,17 @@ Proof:
         * And [*H*,*S*) = [*H*,*P*], so ∀*X*∈[*H*,*S*): ¬e*X* ∧ ¬(w*X* ∧ s*X*), satisfying invariant 4.
     * Every subsequent time through the `while` loop, or if *P* = ∅ initially, then *S* is initialized to *R*.
         * Invariants 1 and 2 then imply invariants 3 and 4, respectively.
-* At the start of the `for` loop, *k* is initialized to false and *C* is initialized to *S*, so [*S*,*C*) is empty, satisfying invariant 5.
+* At the start of the `for` loop, *k* is initialized to false and *C* is initialized to *S*, so [*S*,*C*) is empty, satisfying invariants 5 and 6.
 * Inside the `for` loop, we check the status of node *C*:
-    * If w*C*:
+    * If w*C*: _TODO_
     * If ¬w*C*:
-* _TODO_
+        * If *C* = *R*, then *R* is set to the next node after *C*.
+        * If *C* = *L*, that next node is null, violating invariant 1, but then we end the `for` loop and break the `while` loop, returning from the method immediately. Invariants 4 and 6, together with the fact that *C* = *L* ∧ ¬w*C*, imply the postcondition. 
+        * If *C* ≠ *L*, then we will continue with the `for` loop, advancing *C* to the next node as well.
+            * Invariants 3 and 4 are unaffected because only *C* and *R* are changing.
+            * If *C* = *R*, so that both are advancing to the same next node *N*:
+                * Invariant 1 is preserved because *R* < *N*.
+                * Invariant 2 is preserved because the condition is already true for all nodes up to *R*, and the only node being added to the range [*H*,*R*) is *C*. Precondition 1, together with the fact that we're not in one of the two `beginExecuting`/`endExecuting` regions of this method, guarantees that ¬e*C*, and the branch condition here guarantees that ¬w*C*.
 
 ## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1122-L1139))
 
