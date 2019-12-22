@@ -39,50 +39,63 @@ Definitions:
 * *C* ≡ `curr`
 * *k* ≡ `skipped` (boolean)
 * ∅ ≡ `null`
-* c*X* ≡ *X* has completed (it has been executed or cancelled)
-* r*X* ≡ *X* is ready for execution (it is waiting and either has no guard or its guard is satisfied)
-* ∀*X*: c*X* ⇒ ¬r*X*
-* ∀*X*: r*X* ⇒ ¬c*X*
+* w*X* ≡ *X* is in `WAITING` state
+* c*X* ≡ *X* is in `CANCELLED` state
+* e*X* ≡ *X* is in `EXECUTING` state
+* r*X* ≡ *X* is in `RETURNED` state
+* t*X* ≡ *X* is in `THREW` state
+* s*X* ≡ *X*'s guard is returning true
+* u*X* ≡ *X*'s guard is returning false
+* x*X* ≡ *X*'s guard is throwing
 * *X* < *Y* ≡ *Y* is reachable by following one or more `next` links starting from *X*
 * [*X*,*Z*] ≡ the set of all nodes *Y* such that *X* ≤ *Y* ≤ *Z*
 * [*X*,*Z*) ≡ the set of all nodes *Y* such that *X* ≤ *Y* < *Z*
 
+Rules:
+
+1. Exactly one of w*X*, c*X*, e*X*, r*X*, and t*X* is true for any node *X* at any moment.
+2. Exactly one of s*X*, u*X*, and x*X* is true for any node *X* at any moment.
+2. A concurrent thread may transition any node *X* from w*X* to c*X* at any moment.
+3. The current thread may transition a node *X* from w*X* to e*X*, and from there to either r*X* or t*X*, only if x*X* ∨ (s*X* ∧ ¬∃*Y*∈[*H*,*X*): w*Y* ∧ s*Y*), and then must actually execute *X*'s task if and only if s*X*.
+4. Any node *X* may transition between s*X*, u*X*, and x*X* whenever any task is executed.
+5. The node ordering relation stays unchanged, with:
+    * *H* ≠ ∅
+    * *L* ≠ ∅
+    * *H* ≤ *L*
+    * ¬∃*X*: *X* < *H*
+    * ¬∃*X*: *L* < *X*
+
 Preconditions:
 
-1. *H* ≠ ∅
-2. *L* ≠ ∅
-3. *H* ≤ *L*
-4. ¬∃*X*: *X* < *H*
-5. ¬∃*X*: *L* < *X*
-6. *P* ≠ ∅ ⇒ *H* ≤ *P* < *L* ∧ ∀*X*∈[*H*,*P*]: ¬r*X*
+1. ∀*X*∈[*H*,*L*]: ¬e*X*
+2. *P* ≠ ∅ ⇒ *H* ≤ *P* < *L* ∧ ∀*X*∈[*H*,*P*]: ¬e*X* ∧ ¬(w*X* ∧ s*X*)
 
 Postcondition:
 
-1. ∀*X*∈[*H*,*L*]: ¬r*X*
-
-Fairness conditions, which must be true prior to executing any node *X*:
-
-1. r*X*
-2. ∀*Y*∈[*H*,*X*): ¬r*Y*
+1. ∀*X*∈[*H*,*L*]: ¬e*X* ∧ ¬(w*X* ∧ s*X*)
 
 Invariants:
 
 1. *H* ≤ *R*
-2. ∀*X*∈[*H*,*R*): c*X*
+2. ∀*X*∈[*H*,*R*): ¬e*X* ∧ ¬w*X*
 3. *H* ≤ *S*
-4. ∀*X*∈[*H*,*S*): ¬r*X*
-5. ¬*k* ⇒ ∀*X*∈[*S*,*C*): ¬r*X*
+4. ∀*X*∈[*H*,*S*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
+5. (∃*X*∈[*S*,*C*): w*X*) ⇒ *k*
 
 Proof:
 
 * *R* is initialized to *H*, and therefore [*H*,*R*) is empty, satisfying invariants 1 and 2.
 * To initialize *S* inside the `while` loop:
-    * The first time through the `while` loop, if *P* ≠ ∅ then *S* is initialized to the next node after *P* and *P* is set to ∅ for all subsequent times through the loop. By precondition 6, *H* ≤ *P* < *L* ∧ ∀*X*∈[*H*,*P*]: ¬r*X*, and therefore now *H* ≤ *P* < *S* ≤ *L* (satisfying invariant 3) and [*H*,*S*) = [*H*,*P*], so ∀*X*∈[*H*,*S*): ¬r*X* (satisfying invariant 4).
-    * Every subsequent time through the `while` loop, or if *P* = ∅ initially, then *S* is initialized to *R*. Invariants 1 and 2 then imply invariants 3 and 4, respectively.
+    * The first time through the `while` loop, if *P* ≠ ∅ then *S* is initialized to the next node after *P* and *P* is set to ∅ for all subsequent times through the loop.
+        * By precondition 2, *H* ≤ *P* < *L* ∧ ∀*X*∈[*H*,*P*]: ¬e*X* ∧ ¬(w*X* ∧ s*X*).
+        * Therefore now *H* ≤ *P* < *S* ≤ *L*, satisfying invariant 3.
+        * And [*H*,*S*) = [*H*,*P*], so ∀*X*∈[*H*,*S*): ¬e*X* ∧ ¬(w*X* ∧ s*X*), satisfying invariant 4.
+    * Every subsequent time through the `while` loop, or if *P* = ∅ initially, then *S* is initialized to *R*.
+        * Invariants 1 and 2 then imply invariants 3 and 4, respectively.
 * At the start of the `for` loop, *k* is initialized to false and *C* is initialized to *S*, so [*S*,*C*) is empty, satisfying invariant 5.
-* Inside the `for` loop, we check the status of node `C`:
-    * If `C` is waiting, _TODO_
-    * If `C` is not waiting, _TODO_
+* Inside the `for` loop, we check the status of node *C*:
+    * If w*C*:
+    * If ¬w*C*:
 * _TODO_
 
 ## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1122-L1139))
