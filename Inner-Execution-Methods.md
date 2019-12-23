@@ -168,7 +168,7 @@ Handling a waiting node:
                 * Invariants 1 and 2 are unaffected because *H* and *R* and unchanged.
                 * Invariants 4 through 7 are irrelevant because *S*, *C*, and *k* go out of scope and get reinitialized.
             * If ¬*k*:
-                * By invariant 5, ∀*X*∈[*S*,*C*): ¬w*X*. Together with precondition 1, invariant 1, invariant 4, the fact that we're not in one of the `beginExecuting`/`endExecuting` regions, this implies that invariant 4 is preserved. _TODO: Not quite, need to have an invariant about [R,S)._
+                * By invariant 5, ∀*X*∈[*S*,*C*): ¬w*X*. Together with precondition 1, invariant 1, invariant 4, the fact that we're not in one of the `beginExecuting`/`endExecuting` regions, this implies that invariant 4 is preserved. _TODO: Not quite, need to have an invariant about [R,S). See [#4](https://github.com/jsampson/guarded-executor/issues/4)._
                 * If *C* = *L*, we exit the `for` loop, break the `while` loop, and return to the caller immediately. Invariants 4 and 6, together with the fact that *C* = *L* ∧ (r*C* ∨ t*C*), imply the postcondition.
                 * If *C* ≠ *L*, we continue the `for` loop, advancing *C* to the next node.
                     * Invariants 1 through 4 are preserved since only *C* is changing.
