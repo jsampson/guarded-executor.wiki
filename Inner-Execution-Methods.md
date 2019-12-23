@@ -148,7 +148,7 @@ Handling a waiting node:
     * Invariant 2 is preserved because the only new node in [*H*,*R*<sub>new</sub>) is *C*, which is about to be executed (resulting in r*C* or t*C*) unless it has been cancelled (c*C*).
     * Invariants 3 through 6 are preserved because *H*, *S*, *C*, and *k* are unchanged.
     * Invariant 7 is preserved because *C* = *R*<sub>old</sub> ⇒ ¬*k* and *k* stays false.
-* Finally, we arrive at executing *C*'s task. At this point, we know that w*C* ∨ c*C*.
+* Finally, we arrive at executing *C*'s task. At this point, we know that (w*C* ∨ c*C*) ∧ (c*C* ∨ s*C*), or equivalently c*C* ∨ (w*C* ∧ s*C*).
     * If c*C*:
         * The execution block is passed over, and the `for` loop is continued.
         * If *C* = *L* then there is no next node and we return immediately. Invariants 4 and 6, together with the facts that *C* = *L* ∧ c*C*, imply the postcondition.
@@ -159,7 +159,21 @@ Handling a waiting node:
             * Invariant 7 is preserved because *k* and *R* are unchanged, and if *R* < *C*<sub>old</sub> then *R* < *C*<sub>old</sub> < *C*<sub>new</sub>.
     * If w*C*:
         * The `beginExecuting` call succeeds in transitioning from w*C* to e*C*.
-        * _TODO_: Continue proving [L1090-L1109](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1090-L1109).
+        * We know that s*C*. We must also demonstrate that ¬∃*Y*∈[*H*,*C*): w*Y* ∧ s*Y* in order to obey rule 3. Invariants 4 and 6 together show that ∀*X*∈[*H*,*C*): ¬e*X* ∧ ¬(w*X* ∧ s*X*). This implies ∀*X*∈[*H*,*C*): ¬(w*X* ∧ s*X*), which is equivalent to ¬∃*Y*∈[*H*,*C*): w*Y* ∧ s*Y*.
+        * We then proceed to execute *C*'s task and call `endExecuting` with the result. If the task throws an Error, we propagate it to the caller, satisfying the postcondition. Otherwise, we now know that r*C* ∨ t*C*.
+        * At this point, according to rule 4, all nodes' guard conditions may have changed, so we don't know whether any given node *X* has s*X*, u*X*, or x*X*.
+        * Then there are three branches:
+            * If *k*:
+                * We restart the `while` loop.
+                * Invariants 1 and 2 are unaffected because *H* and *R* and unchanged.
+                * Invariants 4 through 7 are irrelevant because *S*, *C*, and *k* go out of scope and get reinitialized.
+            * If ¬*k*:
+                * By invariant 5, ∀*X*∈[*S*,*C*): ¬w*X*. Together with precondition 1, invariant 1, invariant 4, the fact that we're not in one of the `beginExecuting`/`endExecuting` regions, this implies that invariant 4 is preserved. _TODO: Not quite, need to have an invariant about [R,S)._
+                * If *C* = *L*, we exit the `for` loop, break the `while` loop, and return to the caller immediately. Invariants 4 and 6, together with the fact that *C* = *L* ∧ (r*C* ∨ t*C*), imply the postcondition.
+                * If *C* ≠ *L*, we continue the `for` loop, advancing *C* to the next node.
+                    * Invariants 1 through 4 are preserved since only *C* is changing.
+                    * Invariants 5 and 6 are preserved because the only new node in [*S*,*C*) is *C* itself, which has r*C* ∨ t*C*.
+                    * Invariant 7 is preserved because *R* is unchanged and *C* is moving forward.
 
 Loop termination conditions:
 
