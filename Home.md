@@ -17,6 +17,15 @@ holding an exclusive lock, optionally waiting for a guard condition to
 become true before executing the task. Tasks will usually be executed in
 the calling thread, but waiting threads may execute tasks for each other.
 
+Motivation
+----------
+
+I originally developed the Monitor class, part of Google’s Guava library, as a wrapper around Java’s standard ReentrantLock class to abstract away the boilerplate around the _await_ and _signal_ operations, which are a source of common errors in real code. For example, the programmer must remember to put a _while_-loop around every _await_ call in order to re-check its condition; and the programmer must understand when _signal_ may be used instead of _signalAll_. I saw numerous incorrect usages of these operations in my career, including at Google, and was motivated to factor them out.
+
+Since then, I had been wanting to go back and implement an even better interface, eliminating the boilerplate around _lock_ and _unlock_ just as I had done with _await_ and _signal_, and to use the opportunity to develop an optimized implementation directly on top of low-level concurrency primitives instead of wrapping a ReentrantLock. This would eliminate any overhead that came from the wrapping itself, and would possibly avoid any impedance mismatch between the “implicit signaling” that I was providing and the “explicit signaling” of ReentrantLock, in case that was holding back potential performance gains.
+
+The result is GuardedExecutor, with an API built around Java 8’s “lambda” syntax, such that every call encapsulates a guard condition and the task to be executed in their own lambdas, which are attached to a queue entry together. The implementation is written purely in Java using low-level concurrency features that are provided by the language and its standard library. Despite providing such a simple and elegant interface, performance testing has shown this implementation to rival and even exceed that of ReentrantLock for many workloads, which seems to fly in the face of decades of literature. While ReentrantLock is still faster for the simplest use cases of locking in the presence of high contention without any conditional waiting and without any fairness guarantees, GuardedExecutor achieves significantly higher throughput in the presence of conditional waiting, matches ReentrantLock’s throughput in low-contention scenarios, and provides theoretically perfect fairness unmatched even by ReentrentLock’s “fair” mode.
+
 Reviewing and Contributing
 --------------------------
 
