@@ -11,6 +11,7 @@ Definitions:
 * *L* ≡ `last` (where `last` is implicit&mdash;it is determined in the caller but not actually passed in)
 * *P* ≡ `priorLast`
 * *C* ≡ `curr`
+* *N* ≡ `next`
 * ∅ ≡ `null`
 * w*X* ≡ *X* is in `WAITING` state
 * c*X* ≡ *X* is in `CANCELLED` state
@@ -168,8 +169,35 @@ Thereafter, if any node *X* transitions from w*X* to c*X* concurrently at any ti
 
 ```java
 while (true) {
+```
+
+</td><td>
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
   final Node next = curr.next;
+```
+
+</td><td>
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
   if (curr.status == WAITING) {
+```
+
+</td><td>
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
     final BooleanSupplier guard = curr.guard;
     final boolean satisfied;
     try {
@@ -179,9 +207,27 @@ while (true) {
       if (beginExecuting(curr)) {
         endExecuting(curr, null, t);
       }
+```
+
+</td><td>
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
       if (t instanceof Error) {
         throw t;
       } else {
+```
+
+</td><td>
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
         if (next == null) {
           return;
         } else if (curr == runningHead) {
@@ -194,6 +240,15 @@ while (true) {
         }
       }
     }
+```
+
+</td><td>
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
     if (!satisfied) {
       if (next == null) {
         return;
@@ -202,6 +257,15 @@ while (true) {
         continue;
       }
     }
+```
+
+</td><td>
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
     if (beginExecuting(curr)) {
       Object returned = null;
       Throwable thrown = null;
@@ -215,12 +279,30 @@ while (true) {
       } finally {
         endExecuting(curr, returned, thrown);
       }
+```
+
+</td><td>
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
       if (curr != runningHead) {
         curr = runningHead;
         continue;
       }
     }
   }
+```
+
+</td><td>
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
   if (next == null) {
     return;
   } else if (curr == runningHead) {
