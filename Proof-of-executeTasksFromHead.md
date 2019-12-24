@@ -138,7 +138,8 @@ Loop termination conditions:
 
 ```
 Node runningHead = head;
-Node curr = priorLast != null ? priorLast.next : head;
+Node curr = priorLast != null
+    ? priorLast.next : head;
 ```
 
 </td><td>
@@ -169,7 +170,8 @@ while (true) {
     final BooleanSupplier guard = curr.guard;
     final boolean satisfied;
     try {
-      satisfied = (guard == null || guard.getAsBoolean());
+      satisfied = (guard == null
+          || guard.getAsBoolean());
     } catch (Throwable t) {
       if (beginExecuting(curr)) {
         endExecuting(curr, null, t);
