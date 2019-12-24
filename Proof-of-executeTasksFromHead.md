@@ -51,7 +51,7 @@ Postcondition:
 
 Invariants:
 
-1. *H* ≤ *R* ≤ *C*
+1. *H* ≤ *R* ≤ *C* ≤ *L*
 2. ∀*X*∈[*H*,*R*): ¬e*X* ∧ ¬w*X*
 3. ∀*X*∈[*H*,*C*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
 4. ∀*X*∈[*H*,*L*]: *X* = *C* ∨ ¬e*X*
@@ -152,12 +152,12 @@ Invariant 4 is implied by precondition 1.
 
 If P = ∅:
 
-* Invariant 1 is satisfied because H = R = C.
+* Invariant 1 is satisfied because H = R = C ≤ L by rule 5.
 * Invariant 3 is satisfied because [*H*,*C*) is empty.
 
 If P ≠ ∅:
 
-* Invariant 1 is satisfied because H = R ≤ C by precondition 2.
+* Invariant 1 is satisfied because H = R ≤ C < L by precondition 2.
 * Invariant 3 is satisfied because [*H*,*C*) = [*H*,*P*] and therefore invariant 3 is equivalent to precondition 3.
 
 Thereafter, if any node *X* transitions from w*X* to c*X* concurrently at any time:
@@ -173,7 +173,7 @@ while (true) {
 
 </td><td>
 
-_TODO_
+This is not an infinite loop, because every branch has an explicit `return` or `continue`. Loop termination is proven by considering the pair <*W*, *D*> to be strictly decreasing, where *W* is the number of waiting nodes in [*H*,*L*] and *D* is the distance, following `next` links, from *C* to *L*. Any count of nodes is necessarily non-negative, so *W* ≥ 0, and we know that *C* ≤ *L* by invariant 1, so *D* ≥ 0 as well. Every `continue` must guarantee either that *W* has decreased or that *D* has decreased while *W* has stayed the same.
 
 </td></tr><tr><td>
 
