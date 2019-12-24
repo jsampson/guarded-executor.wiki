@@ -2,7 +2,7 @@
 * [Atomic Fields](#atomic-fields-code)
 * [Node Class](#node-class-code)
 
-## Static Initializers ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1327-L1355))
+## Static Initializers ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1320-L1348))
 
 The `static{}` block that forces `LockSupport.class` to load was suggested by the Guava folks in an early code review. It appears in AbstractQueuedSynchronizer and various other JDK and Guava classes that use LockSupport. I don't understand why it works, and apparently [the bug that it is working around](https://bugs.openjdk.java.net/browse/JDK-8074773) hasn't been reproducible since Java 7, but I've left it in for good measure.
 
@@ -14,7 +14,7 @@ The `SPIN_FOR_TIMEOUT_THRESHOLD` constant of 1&mu;s is also borrowed from Abstra
 
 The `UNLOCKED`/`LOCKED` values for the `state` field and the `WAITING`/etc. values for the `status` field are effectively enumerations, but using ints as more natural representation for atomic variables. See the [design overview](Design-Overview#queue-implementation) for discussion of the state transitions.
 
-## Atomic Fields ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1357-L1363))
+## Atomic Fields ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1350-L1356))
 
 We use AtomicIntegerFieldUpdater and AtomicReferenceFieldUpdater to perform `compareAndSet()` operations on the `state` and `tail` fields. Both fields are also accessed with normal volatile reads (not using the updaters), and the `state` field is also updated with a normal volatile write [in the releaseLock method](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1319) since it is known that the current thread is controlling it exclusively. This seems to be the accepted way of using atomic updaters even though the docs suggest that reads and writes should be done through the updaters as well.
 
@@ -22,7 +22,7 @@ I tried running the performance test using VarHandles instead of AtomicFieldUpda
 
 The `state` and `tail` fields are both volatile, being the starting points for accessing the lock and queue. They are also transient in order to ignore all internal state in the serialized form.
 
-## Node Class ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1365-L1412))
+## Node Class ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1358-L1405))
 
 The Node class forms a linked list of tasks waiting in the queue. Only the `status` field is volatile, as explained in the [design overview](Design-Overview#queue-implementation). It is accessed in the same manner as `state` and `tail` described above.
 
