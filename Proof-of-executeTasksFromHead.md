@@ -53,6 +53,7 @@ Invariants:
 1. *H* ≤ *R* ≤ *C*
 2. ∀*X*∈[*H*,*R*): ¬e*X* ∧ ¬w*X*
 3. ∀*X*∈[*H*,*C*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
+4. ∀*X*∈[*H*,*L*]: *X* = *C* ∨ ¬e*X*
 
 Proof:
 
@@ -136,7 +137,7 @@ Loop termination conditions:
 
 <table><tr><td>
 
-```
+```java
 Node runningHead = head;
 Node curr = priorLast != null
     ? priorLast.next : head;
@@ -144,26 +145,28 @@ Node curr = priorLast != null
 
 </td><td>
 
+Invariant 2 is satisfied because [*H*,*R*) is empty.
+
+Invariant 4 is implied by precondition 1.
+
 If P = ∅:
 
 * Invariant 1 is satisfied because H = R = C.
-* Invariant 2 is satisfied because [*H*,*R*) is empty.
 * Invariant 3 is satisfied because [*H*,*C*) is empty.
 
 If P ≠ ∅:
 
 * Invariant 1 is satisfied because H = R ≤ C by precondition 2.
-* Invariant 2 is satisfied because [*H*,*R*) is empty.
 * Invariant 3 is satisfied because [*H*,*C*) = [*H*,*P*] and therefore invariant 3 is equivalent to precondition 3.
 
 Thereafter, if any node *X* transitions from w*X* to c*X* concurrently at any time:
 
 * Invariant 1 is unaffected since it doesn't mention node statuses.
-* Invariants 2 and 3 are preserved because c*X* still satisfies the universally quantified condition.
+* Invariants 2, 3, and 4 are preserved because c*X* still satisfies the universally quantified condition.
 
 </td></tr><tr><td>
 
-```
+```java
 while (true) {
   final Node next = curr.next;
   if (curr.status == WAITING) {
