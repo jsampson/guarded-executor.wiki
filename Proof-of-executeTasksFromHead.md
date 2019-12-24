@@ -131,11 +131,6 @@ Handling a waiting node:
                     * Invariants 5 and 6 are preserved because the only new node in [*S*,*C*) is *C* itself, which has r*C* ∨ t*C*.
                     * Invariant 7 is preserved because *R* is unchanged and *C* is moving forward.
 
-Loop termination conditions:
-
-* The `for` loop always terminates, because it starts at *S* and cannot go beyond *L*.
-* Termination of the `while` loop is proven by considering the number of waiting nodes in [*H*,*L*] to be a strictly decreasing loop variant. Since the loop ends with a `break`, the only way that it repeats is by the `continue` statement that appears immediately after executing a node's task. The node is definitely known to have been waiting before being executed, and no longer waiting at the point of the `continue`. There is no way for a node to have been added in the waiting state, so the number of waiting nodes always decreases, and can never go below zero.
-
 <table><tr><td>
 
 ```java
@@ -183,7 +178,7 @@ This is not an infinite loop, because every branch has an explicit `return` or `
 
 </td><td>
 
-_TODO_
+If *C* = *L*, then *N* = ∅ by rule 5. Otherwise, *C* < *L* by invariant 1, and therefore *C* < *N* ≤ *L*.
 
 </td></tr><tr><td>
 
