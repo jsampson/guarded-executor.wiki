@@ -188,7 +188,7 @@ If *C* = *L*, then *N* = ∅ by rule 5. Otherwise, *C* < *L* by invariant 1, and
 
 </td><td>
 
-_TODO_
+For the rest of this branch, we know that w*C* ∨ c*C* due to the possibility of concurrent cancellation.
 
 </td></tr><tr><td>
 
