@@ -1,6 +1,6 @@
 _Under Construction: I have changed to code to fix a bug and to make the proof easier, and now I am working on revising the proof to match._
 
-[executeTasksFromHead](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1042-L1113)) is possibly the trickiest method in the whole class; it is certainly the longest, and with the most internal branching. Luckily it is also essentially single-threaded. All of the `prev` and `next` links are left unchanged, so the portion of the queue that we're manipulating is essentially constant. The only thing that can happen to any of these nodes concurrently is for a `WAITING` node to transition to `CANCELLED` if a waiting thread is interrupted or times out, which is accounted for when evaluating each guard and when executing any task.
+[executeTasksFromHead](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1042-L1113) is possibly the trickiest method in the whole class; it is certainly the longest, and with the most internal branching. Luckily it is also essentially single-threaded. All of the `prev` and `next` links are left unchanged, so the portion of the queue that we're manipulating is essentially constant. The only thing that can happen to any of these nodes concurrently is for a `WAITING` node to transition to `CANCELLED` if a waiting thread is interrupted or times out, which is accounted for when evaluating each guard and when executing any task.
 
 These factors suggest that this is a good place to try some more formal reasoning, which is presented on this page. See [Inner Execution Methods](Inner-Execution-Methods) for the surrounding context.
 
@@ -152,3 +152,86 @@ Loop termination conditions:
 
 * The `for` loop always terminates, because it starts at *S* and cannot go beyond *L*.
 * Termination of the `while` loop is proven by considering the number of waiting nodes in [*H*,*L*] to be a strictly decreasing loop variant. Since the loop ends with a `break`, the only way that it repeats is by the `continue` statement that appears immediately after executing a node's task. The node is definitely known to have been waiting before being executed, and no longer waiting at the point of the `continue`. There is no way for a node to have been added in the waiting state, so the number of waiting nodes always decreases, and can never go below zero.
+
+<table>
+<tr>
+<td>
+
+```
+Node runningHead = head;
+Node curr = priorLast != null ? priorLast.next : head;
+
+while (true) {
+  final Node next = curr.next;
+  if (curr.status == WAITING) {
+    final BooleanSupplier guard = curr.guard;
+    final boolean satisfied;
+    try {
+      satisfied = (guard == null || guard.getAsBoolean());
+    } catch (Throwable t) {
+      if (beginExecuting(curr)) {
+        endExecuting(curr, null, t);
+      }
+      if (t instanceof Error) {
+        throw t;
+      } else {
+        if (next == null) {
+          return;
+        } else if (curr == runningHead) {
+          curr = next;
+          runningHead = next;
+          continue;
+        } else {
+          curr = next;
+          continue;
+        }
+      }
+    }
+    if (!satisfied) {
+      if (next == null) {
+        return;
+      } else {
+        curr = next;
+        continue;
+      }
+    }
+    if (beginExecuting(curr)) {
+      Object returned = null;
+      Throwable thrown = null;
+      try {
+        returned = curr.execute();
+      } catch (Throwable t) {
+        thrown = t;
+        if (t instanceof Error) {
+          throw t;
+        }
+      } finally {
+        endExecuting(curr, returned, thrown);
+      }
+      if (curr != runningHead) {
+        curr = runningHead;
+        continue;
+      }
+    }
+  }
+  if (next == null) {
+    return;
+  } else if (curr == runningHead) {
+    curr = next;
+    runningHead = next;
+    continue;
+  } else {
+    curr = next;
+    continue;
+  }
+}
+```
+
+</td>
+<td>
+
+_TODO_
+
+</td>
+</tr>
+</table>
