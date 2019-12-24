@@ -8,11 +8,9 @@ Definitions:
 
 * *H* ≡ `head`
 * *R* ≡ `runningHead`
-* *L* ≡ `last` (where `last` is implicit)
+* *L* ≡ `last` (where `last` is implicit&mdash;it is determined in the caller but not actually passed in)
 * *P* ≡ `priorLast`
-* *S* ≡ `startingPoint`
 * *C* ≡ `curr`
-* *k* ≡ `skipped` (boolean)
 * ∅ ≡ `null`
 * w*X* ≡ *X* is in `WAITING` state
 * c*X* ≡ *X* is in `CANCELLED` state
@@ -43,7 +41,8 @@ Rules:
 Preconditions:
 
 1. ∀*X*∈[*H*,*L*]: ¬e*X*
-2. *P* ≠ ∅ ⇒ *H* ≤ *P* < *L* ∧ ∀*X*∈[*H*,*P*]: ¬e*X* ∧ ¬(w*X* ∧ s*X*)
+2. *P* ≠ ∅ ⇒ *H* ≤ *P* < *L*
+3. *P* ≠ ∅ ⇒ ∀*X*∈[*H*,*P*]: ¬e*X* ∧ ¬(w*X* ∧ s*X*)
 
 Postcondition:
 
@@ -51,30 +50,12 @@ Postcondition:
 
 Invariants:
 
-1. *H* ≤ *R*
+1. *H* ≤ *R* ≤ *C*
 2. ∀*X*∈[*H*,*R*): ¬e*X* ∧ ¬w*X*
-3. *H* ≤ *S*
-4. ∀*X*∈[*H*,*S*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
-5. (∃*X*∈[*S*,*C*): w*X*) ⇒ *k*
-6. ∀*X*∈[*S*,*C*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
-7. *k* ⇒ *R* < *C*
+3. ∀*X*∈[*H*,*C*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
 
 Proof:
 
-* If any node *X* transitions from w*X* to c*X* concurrently:
-    * Invariants 1 and 3 are unaffected since they don't mention node statuses.
-    * Invariant 2 is unaffected because none of the nodes in the set have w*X*.
-    * Invariants 4 and 6 are preserved because c*X* still satisfies the condition.
-    * Invariant 5 is preserved because the antecedent either stays true or becomes false, ensuring the truth of the implication.
-* *R* is initialized to *H*, and therefore [*H*,*R*) is empty, satisfying invariants 1 and 2.
-* To initialize *S* inside the `while` loop:
-    * The first time through the `while` loop, if *P* ≠ ∅ then *S* is initialized to the next node after *P* and *P* is set to ∅ for all subsequent times through the loop.
-        * By precondition 2, *H* ≤ *P* < *L* ∧ ∀*X*∈[*H*,*P*]: ¬e*X* ∧ ¬(w*X* ∧ s*X*).
-        * Therefore now *H* ≤ *P* < *S* ≤ *L*, satisfying invariant 3.
-        * And [*H*,*S*) = [*H*,*P*], so ∀*X*∈[*H*,*S*): ¬e*X* ∧ ¬(w*X* ∧ s*X*), satisfying invariant 4.
-    * Every subsequent time through the `while` loop, or if *P* = ∅ initially, then *S* is initialized to *R*.
-        * Invariants 1 and 2 then imply invariants 3 and 4, respectively.
-* At the start of the `for` loop, *k* is initialized to false, satisfying invariant 7; and *C* is initialized to *S*, so [*S*,*C*) is empty, satisfying invariants 5 and 6.
 * Inside the `for` loop, we check the status of node *C*:
     * If w*C*:
         * _See below, "Handling a waiting node"._
@@ -153,14 +134,35 @@ Loop termination conditions:
 * The `for` loop always terminates, because it starts at *S* and cannot go beyond *L*.
 * Termination of the `while` loop is proven by considering the number of waiting nodes in [*H*,*L*] to be a strictly decreasing loop variant. Since the loop ends with a `break`, the only way that it repeats is by the `continue` statement that appears immediately after executing a node's task. The node is definitely known to have been waiting before being executed, and no longer waiting at the point of the `continue`. There is no way for a node to have been added in the waiting state, so the number of waiting nodes always decreases, and can never go below zero.
 
-<table>
-<tr>
-<td>
+<table><tr><td>
 
 ```
 Node runningHead = head;
 Node curr = priorLast != null ? priorLast.next : head;
+```
 
+</td><td>
+
+If P = ∅:
+
+* Invariant 1 is satisfied because H = R = C.
+* Invariant 2 is satisfied because [*H*,*R*) is empty.
+* Invariant 3 is satisfied because [*H*,*C*) is empty.
+
+If P ≠ ∅:
+
+* Invariant 1 is satisfied because H = R ≤ C by precondition 2.
+* Invariant 2 is satisfied because [*H*,*R*) is empty.
+* Invariant 3 is satisfied because [*H*,*C*) = [*H*,*P*] and therefore invariant 3 is equivalent to precondition 3.
+
+Thereafter, if any node *X* transitions from w*X* to c*X* concurrently at any time:
+
+* Invariant 1 is unaffected since it doesn't mention node statuses.
+* Invariants 2 and 3 are preserved because c*X* still satisfies the universally quantified condition.
+
+</td></tr><tr><td>
+
+```
 while (true) {
   final Node next = curr.next;
   if (curr.status == WAITING) {
@@ -227,11 +229,8 @@ while (true) {
 }
 ```
 
-</td>
-<td>
+</td><td>
 
 _TODO_
 
-</td>
-</tr>
-</table>
+</td></tr></table>
