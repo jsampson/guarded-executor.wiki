@@ -25,7 +25,7 @@ This method itself simply calls out to the next three methods in order, which do
 
 Traverses backwards from `last`, initializing each node's `next` field to point to the following node in the queue. The earliest node discovered is returned as `head`. Neither field is volatile, but `prev` is initialized before a node is added atomically to the queue, and both fields are only modified while holding the lock, so there is no risk of any data races.
 
-## executeTasksFromHead ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1042-L1120))
+## executeTasksFromHead ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1042-L1113))
 
 The is possibly the trickiest method in the whole class; it is certainly the longest, and with the most internal branching. Luckily it is also essentially single-threaded. All of the `prev` and `next` links are left unchanged, so the portion of the queue that we're manipulating is essentially constant. The only thing that can happen to any of these nodes concurrently is for a `WAITING` node to transition to `CANCELLED` if a waiting thread is interrupted or times out, which is accounted for when evaluating each guard and when executing any task.
 
@@ -180,7 +180,7 @@ Loop termination conditions:
 * The `for` loop always terminates, because it starts at *S* and cannot go beyond *L*.
 * Termination of the `while` loop is proven by considering the number of waiting nodes in [*H*,*L*] to be a strictly decreasing loop variant. Since the loop ends with a `break`, the only way that it repeats is by the `continue` statement that appears immediately after executing a node's task. The node is definitely known to have been waiting before being executed, and no longer waiting at the point of the `continue`. There is no way for a node to have been added in the waiting state, so the number of waiting nodes always decreases, and can never go below zero.
 
-## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1122-L1139))
+## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1115-L1132))
 
 Traverses all the way from `head` to `last`, clearing out the `next` links that were set by `updateNextLinksUpTo`. Along the way, also updates `prev` links to skip over any nodes that are now completed (executed or cancelled). This is the only place that the queue structure is modified, other than adding new nodes at the tail.
 
