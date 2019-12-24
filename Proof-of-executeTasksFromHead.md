@@ -54,7 +54,7 @@ Invariants:
 1. *H* ≤ *R* ≤ *C* ≤ *L*
 2. ∀*X*∈[*H*,*R*): ¬e*X* ∧ ¬w*X*
 3. ∀*X*∈[*H*,*C*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
-4. ∀*X*∈[*H*,*L*]: *X* = *C* ∨ ¬e*X*
+4. ∀*X*∈[*H*,*L*]: ¬e*X* _on entry to the loop and every `continue`_
 
 Proof:
 
@@ -188,7 +188,7 @@ If *C* = *L*, then *N* = ∅ by rule 5. Otherwise, *C* < *L* by invariant 1, and
 
 </td><td>
 
-For the rest of this branch, we know that w*C* ∨ c*C* due to the possibility of concurrent cancellation.
+For the rest of this branch, until `beginExecuting` is called, we know that w*C* ∨ c*C* due to the possibility of concurrent cancellation.
 
 </td></tr><tr><td>
 
@@ -205,6 +205,8 @@ For the rest of this branch, we know that w*C* ∨ c*C* due to the possibility o
 ```
 
 </td><td>
+
+The read of `guard` here is racy; it could see `null` if this node actually has no guard **or** if it gets cancelled right now. However, all that happens in that case is that we accidentally set `satisfied = true` and then attempt to call `beginExecuting`, which will fail if the node has actually been cancelled.
 
 _TODO_
 
@@ -278,6 +280,8 @@ _TODO_
 
 </td><td>
 
+The read of `taskOrResult` in `execute()` may seem racy, but it is not. The only way another thread might modify it is by cancelling or executing the node, but we're already exclusively executing it in _this_ thread.
+
 _TODO_
 
 </td></tr><tr><td>
@@ -292,6 +296,8 @@ _TODO_
 ```
 
 </td><td>
+
+At least one earlier guard was unsatisfied before, but may be satisfied now that this task has been run, so we have to go back and reevaluate it.
 
 _TODO_
 
