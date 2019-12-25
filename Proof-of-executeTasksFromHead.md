@@ -76,15 +76,7 @@ Proof:
 
 Handling a waiting node:
 
-* _TODO:_ Next, we check `!satisified`, which means ¬(c*C* ∨ s*C*), or equivalently, ¬c*C* ∧ ¬s*C*. We also know that ¬x*C*. However, the node could transition to c*C* concurrently, so that becomes ¬s*C* ∧ ¬x*C*, which is equivalent to u*C*. We also know that ¬e*C* based on precondition 1 plus not being inside a `beginExecuting`/`endExecuting` region.
-    * In this case, we set *k* to true and continue to the next node.
-    * If *C* = *L* then there is no next node, and we will exit the `for` loop and then break the `while` loop, returning from the method. Invariants 4 and 6, together with the fact that *C* = *L* ∧ ¬s*C*, imply the postcondition.
-    * If *C* ≠ *L* then *C* is advanced to the next node *N*.
-        * Invariants 1 through 4 are unaffected because only *C* and *k* have changed.
-        * Invariant 5 is satisfied because the consequent *k* is true.
-        * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬s*C*.
-        * Invariant 7 is satisfied because *R* stays the same while *C* advances, ensuring *R* < *C*.
-* At this point, we know ¬e*C* ∧ (c*C* ∨ s*C*).
+* _TODO:_ At this point, we know ¬e*C* ∧ (c*C* ∨ s*C*).
 * Next, if *C* = *R* then *R* is advanced to the next node after *C*.
     * If there is no next node, this is null; but in that case we are definitely returning without repeating any of the loops, because *C* = *R* ⇒ ¬*k* by invariant 7, and therefore, whether or not the task is executed, we fall off the end of the `for` loop, break the `while` loop, and return immediately (postconditions argued later).
     * Otherwise, invariant 1 is preserved because *H* ≤ *R*<sub>old</sub> < *R*<sub>new</sub>.
@@ -277,6 +269,20 @@ Finally, if *N* ≠ ∅ ∧ *C* ≠ *R* then we know that *H* ≤ *R* < *C*<sub>
 </td><td>
 
 _TODO_
+
+Recall that `satisfied` means that c*C* ∨ s*C*, so `!satisfied` means ¬c*C* ∧ ¬s*C*. However, c*C* could become true at any moment by rule 3, so at this point we really know c*C* ∨ ¬s*C*. If ¬c*C*, then we must still have w*C* according to the enclosing `if`, so we have c*C* ∨ (w*C* ∧ ¬s*C*).
+
+Now, if *N* = ∅, such that *C* = *L*, we return immediately:
+
+* Postcondition 1 is satisfied because invariant 1 still holds for all nodes other than *C*, and we know that t*C* ∨ c*C* and therefore ¬e*C*. 
+* Postcondition 2 is satisfied because invariant 3 establishes the same condition for all nodes in [*H*,*C*); the condition holds for *C* because t*C* ∨ c*C*, which implies ¬w*C*; and therefore the condition holds for all nodes in [*H*,*C*], which is the same as [*H*,*L*].
+
+Otherwise, if *N* ≠ ∅ then we know that *H* ≤ *R* ≤ *C*<sub>old</sub> < *N* ≤ *L* by invariant 1. We then advance *C* by itself:
+
+* Invariant 1 is preserved because now *H* ≤ *R* < *C*<sub>new</sub> = *N* ≤ *L*.
+* Invariant 2 is preserved because *R* has not changed and *C*<sub>old</sub> ∉ [*H*,*R*).
+* Invariant 3 is preserved because the condition was true for all nodes in [*H*,*C*<sub>old</sub>); the only additional node in [*H*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, and we know that c*C*<sub>old</sub> ∨ (w*C*<sub>old</sub> ∧ ¬s*C*<sub>old</sub>), which implies ¬(w*C*<sub>old ∧ s*C*<sub>old</sub>)</sub>.
+* Invariant 4 is preserved because it still applies to all nodes other than *C*<sub>old</sub>, and we know that c*C*<sub>old</sub> ∨ (w*C*<sub>old</sub> ∧ ¬s*C*<sub>old</sub>), which implies ¬e*C*<sub>old</sub>.
 
 </td></tr><tr><td>
 
