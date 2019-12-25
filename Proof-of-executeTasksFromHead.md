@@ -189,7 +189,7 @@ If *C* = *L*, then *N* = ∅ by rule 5. Otherwise, *C* < *L* by invariant 1, and
 
 </td><td>
 
-For the rest of this branch, until `beginExecuting` is called, we know that w*C* ∨ c*C* due to the possibility of concurrent cancellation.
+For the rest of this branch, until `beginExecuting` is called, we know that w*C* ∨ c*C* due to the possibility of concurrent cancellation by rule 3.
 
 </td></tr><tr><td>
 
@@ -203,9 +203,7 @@ For the rest of this branch, until `beginExecuting` is called, we know that w*C*
 
 </td><td>
 
-The read of `guard` here is racy; it could see `null` if this node actually has no guard **or** if it gets cancelled right now. However, all that happens in that case is that we accidentally set `satisfied = true` and then attempt to call `beginExecuting`, which will fail if the node has actually been cancelled.
-
-_TODO_
+The read of `guard` here is racy; it could see `null` if this node actually has no guard **or** if it gets cancelled right now. Therefore `satisfied` actually means s*C* ∨ c*C*.
 
 </td></tr><tr><td>
 
@@ -218,23 +216,29 @@ _TODO_
 
 </td><td>
 
-_TODO_
+Here we catch anything that was thrown by `guard.getAsBoolean()`, indicating x*C*.
+
+If `beginExecuting` returns `true`, then we know that we have transitioned from w*C* to e*C*, in which case we then immediately transition to t*C* by calling `endExecuting`, satisfying rule 4.
+
+If `beginExecuting` returns `false`, then we know that c*C* (as allowed by rule 3).
+
+Therefore, at this point we definitely know that x*C* ∧ (t*C* ∨ c*C*).
 
 </td></tr><tr><td>
 
 ```java
       if (t instanceof Error) {
         throw t;
-      } else {
 ```
 
 </td><td>
 
-_TODO_
+Errors should always be propagated to the caller (whereas for exceptions we're satisfied that they have been communicated to the thread that owns the guard that threw). This trivially satisfies the postcondition 2. Postcondition 1 is satisfied because invariant 1 still holds for all nodes other than *C*, and we know that t*C* ∨ c*C* and therefore ¬e*C*.
 
 </td></tr><tr><td>
 
 ```java
+      } else {
         if (next == null) {
           return;
         } else if (curr == runningHead) {
