@@ -268,14 +268,12 @@ Finally, if *N* ≠ ∅ ∧ *C* ≠ *R* then we know that *H* ≤ *R* < *C*<sub>
 
 </td><td>
 
-_TODO_
-
 Recall that `satisfied` means that c*C* ∨ s*C*, so `!satisfied` means ¬c*C* ∧ ¬s*C*. However, c*C* could become true at any moment by rule 3, so at this point we really know c*C* ∨ ¬s*C*. If ¬c*C*, then we must still have w*C* according to the enclosing `if`, so we have c*C* ∨ (w*C* ∧ ¬s*C*).
 
 Now, if *N* = ∅, such that *C* = *L*, we return immediately:
 
-* Postcondition 1 is satisfied because invariant 1 still holds for all nodes other than *C*, and we know that t*C* ∨ c*C* and therefore ¬e*C*. 
-* Postcondition 2 is satisfied because invariant 3 establishes the same condition for all nodes in [*H*,*C*); the condition holds for *C* because t*C* ∨ c*C*, which implies ¬w*C*; and therefore the condition holds for all nodes in [*H*,*C*], which is the same as [*H*,*L*].
+* Postcondition 1 is satisfied because invariant 1 still holds for all nodes other than *C*, and we know that c*C* ∨ (w*C* ∧ ¬s*C*) and therefore ¬e*C*. 
+* Postcondition 2 is satisfied because invariant 3 establishes the same condition for all nodes in [*H*,*C*); the condition holds for *C* because c*C* ∨ (w*C* ∧ ¬s*C*), which implies ¬(w*C* ∧ s*C*); and therefore the condition holds for all nodes in [*H*,*C*], which is the same as [*H*,*L*].
 
 Otherwise, if *N* ≠ ∅ then we know that *H* ≤ *R* ≤ *C*<sub>old</sub> < *N* ≤ *L* by invariant 1. We then advance *C* by itself:
 
