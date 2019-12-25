@@ -199,6 +199,17 @@ For the rest of this branch, until `beginExecuting` is called, we know that w*C*
     try {
       satisfied = (guard == null
           || guard.getAsBoolean());
+```
+
+</td><td>
+
+The read of `guard` here is racy; it could see `null` if this node actually has no guard **or** if it gets cancelled right now. However, all that happens in that case is that we accidentally set `satisfied = true` and then attempt to call `beginExecuting`, which will fail if the node has actually been cancelled.
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
     } catch (Throwable t) {
       if (beginExecuting(curr)) {
         endExecuting(curr, null, t);
@@ -206,8 +217,6 @@ For the rest of this branch, until `beginExecuting` is called, we know that w*C*
 ```
 
 </td><td>
-
-The read of `guard` here is racy; it could see `null` if this node actually has no guard **or** if it gets cancelled right now. However, all that happens in that case is that we accidentally set `satisfied = true` and then attempt to call `beginExecuting`, which will fail if the node has actually been cancelled.
 
 _TODO_
 
@@ -269,19 +278,37 @@ _TODO_
       Throwable thrown = null;
       try {
         returned = curr.execute();
+```
+
+</td><td>
+
+The read of `taskOrResult` in `execute()` may seem racy, but it is not. The only way another thread might modify it is by cancelling or executing the node, but we're already exclusively executing it in _this_ thread.
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
       } catch (Throwable t) {
         thrown = t;
         if (t instanceof Error) {
           throw t;
         }
+```
+
+</td><td>
+
+_TODO_
+
+</td></tr><tr><td>
+
+```java
       } finally {
         endExecuting(curr, returned, thrown);
       }
 ```
 
 </td><td>
-
-The read of `taskOrResult` in `execute()` may seem racy, but it is not. The only way another thread might modify it is by cancelling or executing the node, but we're already exclusively executing it in _this_ thread.
 
 _TODO_
 
