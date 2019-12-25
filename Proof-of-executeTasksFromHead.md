@@ -43,17 +43,18 @@ Preconditions:
 
 1. ∀*X*∈[*H*,*L*]: ¬e*X*
 2. *P* ≠ ∅ ⇒ *H* ≤ *P* < *L*
-3. *P* ≠ ∅ ⇒ ∀*X*∈[*H*,*P*]: ¬e*X* ∧ ¬(w*X* ∧ s*X*)
+3. *P* ≠ ∅ ⇒ ∀*X*∈[*H*,*P*]: ¬(w*X* ∧ s*X*)
 
-Postcondition:
+Postconditions:
 
-1. ∀*X*∈[*H*,*L*]: ¬e*X* ∧ ¬(w*X* ∧ s*X*) _unless an Error is thrown_
+1. ∀*X*∈[*H*,*L*]: ¬e*X*
+2. ∀*X*∈[*H*,*L*]: ¬(w*X* ∧ s*X*) _unless an Error is thrown_
 
 Invariants:
 
 1. *H* ≤ *R* ≤ *C* ≤ *L*
-2. ∀*X*∈[*H*,*R*): ¬e*X* ∧ ¬w*X*
-3. ∀*X*∈[*H*,*C*): ¬e*X* ∧ ¬(w*X* ∧ s*X*)
+2. ∀*X*∈[*H*,*R*): ¬w*X*
+3. ∀*X*∈[*H*,*C*): ¬(w*X* ∧ s*X*)
 4. ∀*X*∈[*H*,*L*]: ¬e*X* _on entry to the loop and every `continue`_
 
 Proof:
@@ -168,7 +169,7 @@ while (true) {
 
 </td><td>
 
-This is not an infinite loop, because every branch has an explicit `return` or `continue`. Loop termination is proven by considering the pair <*W*, *D*> to be strictly decreasing, where *W* is the number of waiting nodes in [*H*,*L*] and *D* is the distance, following `next` links, from *C* to *L*. Any count of nodes is necessarily non-negative, so *W* ≥ 0, and we know that *C* ≤ *L* by invariant 1, so *D* ≥ 0 as well. Every `continue` must guarantee either that *W* has decreased or that *D* has decreased while *W* has stayed the same.
+This is not an infinite loop, because every branch has an explicit `return` or `continue`. Loop termination is proven by considering the pair ⟨*W*,*D*⟩ to be strictly decreasing, where *W* is the number of waiting nodes in [*H*,*L*] and *D* is the distance, following `next` links, from *C* to *L*. Any count of nodes is necessarily non-negative, so *W* ≥ 0, and we know that *C* ≤ *L* by invariant 1, so *D* ≥ 0 as well. Every `continue` must guarantee either that *W* has decreased or that *D* has decreased while *W* has stayed the same.
 
 </td></tr><tr><td>
 
