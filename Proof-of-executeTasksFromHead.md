@@ -233,7 +233,7 @@ Therefore, at this point we definitely know that x*C* ∧ (t*C* ∨ c*C*).
 
 </td><td>
 
-Errors should always be propagated to the caller (whereas for exceptions we're satisfied that they have been communicated to the thread that owns the guard that threw). This trivially satisfies the postcondition 2. Postcondition 1 is satisfied because invariant 1 still holds for all nodes other than *C*, and we know that t*C* ∨ c*C* and therefore ¬e*C*.
+Errors should always be propagated to the caller (whereas for exceptions we're satisfied that they have been communicated to the thread that owns the guard that threw). This trivially satisfies postcondition 2. Postcondition 1 is satisfied because invariant 1 still holds for all nodes other than *C*, and we know that t*C* ∨ c*C* and therefore ¬e*C*.
 
 </td></tr><tr><td>
 
@@ -255,7 +255,25 @@ Errors should always be propagated to the caller (whereas for exceptions we're s
 
 </td><td>
 
-_TODO_
+We're not propagating the throwable to the caller, so we need to continue with the next node.
+
+If *N* = ∅, such that *C* = *L*, we return immediately:
+
+* Postcondition 1 is satisfied because invariant 1 still holds for all nodes other than *C*, and we know that t*C* ∨ c*C* and therefore ¬e*C*. 
+* Postcondition 2 is satisfied because invariant 3 establishes the same condition for all nodes in [*H*,*C*); the condition holds for *C* because t*C* ∨ c*C*, which implies ¬w*C*; and therefore the condition holds for all nodes in [*H*,*C*], which is the same as [*H*,*L*].
+
+If *N* ≠ ∅ ∧ *C* = *R*, then we know that *H* ≤ *R*<sub>old</sub> = *C*<sub>old</sub> < *N* ≤ *L* by invariant 1. We then advance both *C* and *R* together:
+
+* Invariant 1 is preserved because now *H* < *R*<sub>new</sub> = *C*<sub>new</sub> = *N* ≤ *L*.
+* Invariants 2 and 3 are preserved because the condition was true for all nodes in [*H*,*R*<sub>old</sub>), which is equivalent to [*H*,*C*<sub>old</sub>); the only additional node in [*H*,*R*<sub>new</sub>) and [*H*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, and we know that t*C*<sub>old</sub> ∨ c*C*<sub>old</sub>, which implies ¬w*C*<sub>old</sub>.
+* Invariant 4 is preserved because it still applies to all nodes other than *C*<sub>old</sub>, and we know that t*C*<sub>old</sub> ∨ c*C*<sub>old</sub>, which implies ¬e*C*<sub>old</sub>.
+
+Finally, if *N* ≠ ∅ ∧ *C* ≠ *R* then we know that *H* ≤ *R* < *C*<sub>old</sub> < *N* ≤ *L* by invariant 1. We then advance *C* by itself:
+
+* Invariant 1 is preserved because now *H* ≤ *R* < *C*<sub>new</sub> = *N* ≤ *L*.
+* Invariant 2 is preserved because *R* has not changed and *C*<sub>old</sub> ∉ [*H*,*R*).
+* Invariant 3 is preserved because the condition was true for all nodes in [*H*,*C*<sub>old</sub>); the only additional node in [*H*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, and we know that t*C*<sub>old</sub> ∨ c*C*<sub>old</sub>, which implies ¬w*C*<sub>old</sub>.
+* Invariant 4 is preserved because it still applies to all nodes other than *C*<sub>old</sub>, and we know that t*C*<sub>old</sub> ∨ c*C*<sub>old</sub>, which implies ¬e*C*<sub>old</sub>.
 
 </td></tr><tr><td>
 
