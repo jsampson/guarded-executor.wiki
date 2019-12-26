@@ -259,6 +259,8 @@ Now, we know that `satisfied` is true, and therefore c*C* ∨ s*C*. If ¬c*C*, t
 
 As distinct from the read of `guard` above, the read of `taskOrResult` in `curr.execute()` cannot see `null` because it can only get cleared concurrently by cancelling the node, but `beginExecuting` prevents that.
 
+Rule 4 requires that s*C* ∧ ¬∃*Y*∈[*H*,*C*): w*Y* ∧ s*Y*. Since `beginExecuting` returned `true`, we know that ¬c*C* and therefore w*C* ∧ s*C*. Invariant 3 is equivalent the second part of the condition.
+
 If the task throws an Error then we propagate it to the caller, trivially satisfying postcondition 2. Postcondition 1 is satisfied because invariant 1 still holds for all nodes other than *C*, and we know that the `finally` will ensure t*C* and therefore ¬e*C*.
 
 Having executed *C*'s task, if *C* ≠ *R*, and therefore *H* ≤ *R* < *C* ≤ *L* by invariant 1, then there may be some earlier node that is still waiting, and was unsatisfied before, but may be satisfied now that this task has been run, so we have to go back and reevaluate it; otherwise invariant 3 would be violated. By setting *C* = *R*, invariant 3 is restored by invariant 2 because [*H*,*C*<sub>new</sub>) = [*H*,*R*) and ¬w*X* implies ¬(w*X* ∧ s*X*), and invariant 1 is satisfied because now *H* ≤ *R* = *C* ≤ *L*.
