@@ -54,7 +54,7 @@ Invariants:
 
 1. *H* ≤ *R* ≤ *C* ≤ *L*
 2. ∀*X*∈[*H*,*R*): ¬w*X*
-3. ∀*X*∈[*H*,*C*): ¬(w*X* ∧ s*X*)
+3. ∀*X*∈[*H*,*C*): ¬(w*X* ∧ s*X*) _except immediately after executing a task_
 4. ∀*X*∈[*H*,*L*]: ¬e*X* _on entry to the loop and every `continue`_
 
 Proof:
@@ -290,43 +290,14 @@ Otherwise, if *N* ≠ ∅ then we know that *H* ≤ *R* ≤ *C*<sub>old</sub> < 
       Throwable thrown = null;
       try {
         returned = curr.execute();
-```
-
-</td><td>
-
-The read of `taskOrResult` in `execute()` may seem racy, but it is not. The only way another thread might modify it is by cancelling or executing the node, but we're already exclusively executing it in _this_ thread.
-
-_TODO_
-
-</td></tr><tr><td>
-
-```java
       } catch (Throwable t) {
         thrown = t;
         if (t instanceof Error) {
           throw t;
         }
-```
-
-</td><td>
-
-_TODO_
-
-</td></tr><tr><td>
-
-```java
       } finally {
         endExecuting(curr, returned, thrown);
       }
-```
-
-</td><td>
-
-_TODO_
-
-</td></tr><tr><td>
-
-```java
       if (curr != runningHead) {
         curr = runningHead;
         continue;
@@ -337,9 +308,17 @@ _TODO_
 
 </td><td>
 
-At least one earlier guard was unsatisfied before, but may be satisfied now that this task has been run, so we have to go back and reevaluate it.
+Now, we know that `satisfied` is true, and therefore c*C* ∨ s*C*. If ¬c*C*, then we must still have w*C* according to the enclosing `if`, so we have c*C* ∨ (w*C* ∧ s*C*). If c*C*, then `beginExecuting(curr)` returns `false` and we skip this block. Otherwise, we transition from w*C* to e*C* and proceed to execute the task. We include `endExecuting` in a `finally` block to ensure that the transition to r*C* or t*C* is guaranteed once we have e*C*.
 
-_TODO_
+As distinct from the read of `guard` above, the read of `taskOrResult` in `curr.execute()` cannot see `null` because it can only get cleared concurrently by cancelling the node, but `beginExecuting` prevents that.
+
+If the task throws an Error then we propagate it to the caller, trivially satisfying postcondition 2. Postcondition 1 is satisfied because invariant 1 still holds for all nodes other than *C*, and we know that the `finally` will ensure t*C* and therefore ¬e*C*.
+
+Having executed *C*'s task, if *C* ≠ *R*, and therefore *H* ≤ *R* < *C* ≤ *L* by invariant 1, then there may be some earlier node that is still waiting, and was unsatisfied before, but may be satisfied now that this task has been run, so we have to go back and reevaluate it; otherwise invariant 3 would be violated. By setting *C* = *R*, invariant 3 is restored by invariant 2 because [*H*,*C*<sub>new</sub>) = [*H*,*R*) and ¬w*X* implies ¬(w*X* ∧ s*X*).
+
+If *C* = *R* already, then invariant 3 is preserved for the same reason.
+
+In either case, invariants 1 and 2 are unaffected and invariant 4 is preserved because r*C* ∨ t*C* end therefore ¬e*C*.
 
 </td></tr><tr><td>
 
