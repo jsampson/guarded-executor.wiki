@@ -279,7 +279,7 @@ Otherwise, if *N* ≠ ∅ then we know that *H* ≤ *R* ≤ *C*<sub>old</sub> < 
 
 * Invariant 1 is preserved because now *H* ≤ *R* < *C*<sub>new</sub> = *N* ≤ *L*.
 * Invariant 2 is preserved because *R* has not changed and *C*<sub>old</sub> ∉ [*H*,*R*).
-* Invariant 3 is preserved because the condition was true for all nodes in [*H*,*C*<sub>old</sub>); the only additional node in [*H*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, and we know that c*C*<sub>old</sub> ∨ (w*C*<sub>old</sub> ∧ ¬s*C*<sub>old</sub>), which implies ¬(w*C*<sub>old ∧ s*C*<sub>old</sub>)</sub>.
+* Invariant 3 is preserved because the condition was true for all nodes in [*H*,*C*<sub>old</sub>); the only additional node in [*H*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, and we know that c*C*<sub>old</sub> ∨ (w*C*<sub>old</sub> ∧ ¬s*C*<sub>old</sub>), which implies ¬(w*C*<sub>old</sub> ∧ s*C*<sub>old</sub>)</sub>.
 * Invariant 4 is preserved because it still applies to all nodes other than *C*<sub>old</sub>, and we know that c*C*<sub>old</sub> ∨ (w*C*<sub>old</sub> ∧ ¬s*C*<sub>old</sub>), which implies ¬e*C*<sub>old</sub>.
 
 </td></tr><tr><td>
