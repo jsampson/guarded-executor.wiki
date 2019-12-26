@@ -59,57 +59,6 @@ Invariants:
 
 Proof:
 
-* _TODO:_ Inside the `for` loop, we check the status of node *C*:
-    * If w*C*:
-        * _See below, "Handling a waiting node"._
-    * If ¬w*C*:
-        * If *C* = *R*, then *R* is set to the next node after *C*.
-        * If *C* = *L*, that next node is null, violating invariant 1, but then we end the `for` loop and break the `while` loop, returning from the method immediately. Invariants 4 and 6, together with the fact that *C* = *L* ∧ ¬w*C*, imply the postcondition. 
-        * If *C* ≠ *L*, then we will continue with the `for` loop, advancing *C* to the next node as well.
-            * Invariants 3 and 4 are unaffected because only *C* and *R* are changing.
-            * If *C* = *R*, so that both are advancing to the same next node *N*:
-                * Invariant 1 is preserved because *R* < *N*.
-                * Invariant 2 is preserved because the condition is already true for all nodes up to *R*, and the only node being added to the range [*H*,*R*) is *C*. Precondition 1, together with the fact that we're not in one of the two `beginExecuting`/`endExecuting` regions of this method, guarantees that ¬e*C*, and the branch condition here guarantees that ¬w*C*.
-            * Invariant 5 is preserved because there is no new node in the range with w*X*.
-            * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*) is *C* itself, for which we know that ¬e*C* ∧ ¬w*C*.
-            * Invariant 7 is preserved because either *k* remains false, or *k* was true and therefore *R* < *C* before this branch, and therefore *R* stays the same while *C* advances, preserving *R* < *C*.
-
-Handling a waiting node:
-
-* _TODO:_ At this point, we know ¬e*C* ∧ (c*C* ∨ s*C*).
-* Next, if *C* = *R* then *R* is advanced to the next node after *C*.
-    * If there is no next node, this is null; but in that case we are definitely returning without repeating any of the loops, because *C* = *R* ⇒ ¬*k* by invariant 7, and therefore, whether or not the task is executed, we fall off the end of the `for` loop, break the `while` loop, and return immediately (postconditions argued later).
-    * Otherwise, invariant 1 is preserved because *H* ≤ *R*<sub>old</sub> < *R*<sub>new</sub>.
-    * Invariant 2 is preserved because the only new node in [*H*,*R*<sub>new</sub>) is *C*, which is about to be executed (resulting in r*C* or t*C*) unless it has been cancelled (c*C*).
-    * Invariants 3 through 6 are preserved because *H*, *S*, *C*, and *k* are unchanged.
-    * Invariant 7 is preserved because *C* = *R*<sub>old</sub> ⇒ ¬*k* and *k* stays false.
-* Finally, we arrive at executing *C*'s task. At this point, we know that (w*C* ∨ c*C*) ∧ (c*C* ∨ s*C*), or equivalently c*C* ∨ (w*C* ∧ s*C*).
-    * If c*C*:
-        * The execution block is passed over, and the `for` loop is continued.
-        * If *C* = *L* then there is no next node and we return immediately. Invariants 4 and 6, together with the facts that *C* = *L* ∧ c*C*, imply the postcondition.
-        * If *C* ≠ *L* then *C* is advanced to the next node *N*.
-            * Invariants 1 through 4 are unaffected because only *C* has changed.
-            * Invariant 5 is preserved because the only node added to [*S*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, for which we know ¬w*C*<sub>old</sub>.
-            * Invariant 6 is preserved because the condition is already true for all nodes up to *C*, and the only node being added to the range [*H*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, for which we know that ¬e*C*<sub>old</sub> ∧ ¬w*C*<sub>old</sub>.
-            * Invariant 7 is preserved because *k* and *R* are unchanged, and if *R* < *C*<sub>old</sub> then *R* < *C*<sub>old</sub> < *C*<sub>new</sub>.
-    * If w*C*:
-        * The `beginExecuting` call succeeds in transitioning from w*C* to e*C*.
-        * We know that s*C*. We must also demonstrate that ¬∃*Y*∈[*H*,*C*): w*Y* ∧ s*Y* in order to obey rule 3. Invariants 4 and 6 together show that ∀*X*∈[*H*,*C*): ¬e*X* ∧ ¬(w*X* ∧ s*X*). This implies ∀*X*∈[*H*,*C*): ¬(w*X* ∧ s*X*), which is equivalent to ¬∃*Y*∈[*H*,*C*): w*Y* ∧ s*Y*.
-        * We then proceed to execute *C*'s task and call `endExecuting` with the result. If the task throws an Error, we propagate it to the caller, satisfying the postcondition. Otherwise, we now know that r*C* ∨ t*C*.
-        * At this point, according to rule 4, all nodes' guard conditions may have changed, so we don't know whether any given node *X* has s*X*, u*X*, or x*X*.
-        * Then there are three branches:
-            * If *k*:
-                * We restart the `while` loop.
-                * Invariants 1 and 2 are unaffected because *H* and *R* and unchanged.
-                * Invariants 4 through 7 are irrelevant because *S*, *C*, and *k* go out of scope and get reinitialized.
-            * If ¬*k*:
-                * By invariant 5, ∀*X*∈[*S*,*C*): ¬w*X*. Together with precondition 1, invariant 1, invariant 4, the fact that we're not in one of the `beginExecuting`/`endExecuting` regions, this implies that invariant 4 is preserved. _TODO: Not quite, need to have an invariant about [R,S). See [#4](https://github.com/jsampson/guarded-executor/issues/4)._
-                * If *C* = *L*, we exit the `for` loop, break the `while` loop, and return to the caller immediately. Invariants 4 and 6, together with the fact that *C* = *L* ∧ (r*C* ∨ t*C*), imply the postcondition.
-                * If *C* ≠ *L*, we continue the `for` loop, advancing *C* to the next node.
-                    * Invariants 1 through 4 are preserved since only *C* is changing.
-                    * Invariants 5 and 6 are preserved because the only new node in [*S*,*C*) is *C* itself, which has r*C* ∨ t*C*.
-                    * Invariant 7 is preserved because *R* is unchanged and *C* is moving forward.
-
 <table><tr><td>
 
 ```java
@@ -314,11 +263,11 @@ As distinct from the read of `guard` above, the read of `taskOrResult` in `curr.
 
 If the task throws an Error then we propagate it to the caller, trivially satisfying postcondition 2. Postcondition 1 is satisfied because invariant 1 still holds for all nodes other than *C*, and we know that the `finally` will ensure t*C* and therefore ¬e*C*.
 
-Having executed *C*'s task, if *C* ≠ *R*, and therefore *H* ≤ *R* < *C* ≤ *L* by invariant 1, then there may be some earlier node that is still waiting, and was unsatisfied before, but may be satisfied now that this task has been run, so we have to go back and reevaluate it; otherwise invariant 3 would be violated. By setting *C* = *R*, invariant 3 is restored by invariant 2 because [*H*,*C*<sub>new</sub>) = [*H*,*R*) and ¬w*X* implies ¬(w*X* ∧ s*X*).
+Having executed *C*'s task, if *C* ≠ *R*, and therefore *H* ≤ *R* < *C* ≤ *L* by invariant 1, then there may be some earlier node that is still waiting, and was unsatisfied before, but may be satisfied now that this task has been run, so we have to go back and reevaluate it; otherwise invariant 3 would be violated. By setting *C* = *R*, invariant 3 is restored by invariant 2 because [*H*,*C*<sub>new</sub>) = [*H*,*R*) and ¬w*X* implies ¬(w*X* ∧ s*X*), and invariant 1 is satisfied because now *H* ≤ *R* = *C* ≤ *L*.
 
-If *C* = *R* already, then invariant 3 is preserved for the same reason.
+If *C* = *R* already, then invariant 3 is preserved by the same reason, and invariant 1 is unaffected.
 
-In either case, invariants 1 and 2 are unaffected and invariant 4 is preserved because r*C* ∨ t*C* end therefore ¬e*C*.
+In either case, invariant 2 is unaffected and invariant 4 is preserved because r*C* ∨ t*C* and therefore ¬e*C*.
 
 </td></tr><tr><td>
 
@@ -338,6 +287,28 @@ In either case, invariants 1 and 2 are unaffected and invariant 4 is preserved b
 
 </td><td>
 
-_TODO_
+Finally, having fully contemplated the current node, we continue to the next. In the following, *C*<sub>old</sub> is the node from the loop just completed, and *C*<sub>new</sub> is the node for the next loop. We know that ¬w*C*<sub>old</sub> ∧ ¬e*C*<sub>old</sub> because one of the following must have happened:
+
+* The original check at the start of the loop directly determined that ¬w*C*<sub>old</sub>;
+* The task was successfully executed, so we know that r*C*<sub>old</sub> ∨ t*C*<sub>old</sub>; or
+* The node was concurrently cancelled, such that c*C*<sub>old</sub>.
+
+If *N* = ∅, then we know that *C*<sub>old</sub> = *L* and return:
+
+* Postcondition 1 is satisfied because it is equivalent to invariant 4, which still applies to all nodes other than *C*<sub>old</sub>, and we know that ¬e*C*<sub>old</sub>.
+* Postcondition 2 is satisfied because it is equivalent to invariant 3 for all nodes except *C*<sub>old</sub> itself, and we know that ¬w*C*<sub>old</sub>.
+
+If *N* ≠ ∅ ∧ *C* = *R*, then we know that *H* ≤ *R*<sub>old</sub> = *C*<sub>old</sub> < *N* ≤ *L* by invariant 1. We then advance both *C* and *R* together:
+
+* Invariant 1 is preserved because now *H* < *R*<sub>new</sub> = *C*<sub>new</sub> = *N* ≤ *L*.
+* Invariants 2 and 3 are preserved because the condition was true for all nodes in [*H*,*R*<sub>old</sub>), which is equivalent to [*H*,*C*<sub>old</sub>); the only additional node in [*H*,*R*<sub>new</sub>) and [*H*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, and we know that ¬w*C*<sub>old</sub>.
+* Invariant 4 is preserved because it still applies to all nodes other than *C*<sub>old</sub>, and we know that ¬e*C*<sub>old</sub>.
+
+Finally, if *N* ≠ ∅ ∧ *C* ≠ *R* then we know that *H* ≤ *R* < *C*<sub>old</sub> < *N* ≤ *L* by invariant 1. We then advance *C* by itself:
+
+* Invariant 1 is preserved because now *H* ≤ *R* < *C*<sub>new</sub> = *N* ≤ *L*.
+* Invariant 2 is preserved because *R* has not changed and *C*<sub>old</sub> ∉ [*H*,*R*).
+* Invariant 3 is preserved because the condition was true for all nodes in [*H*,*C*<sub>old</sub>); the only additional node in [*H*,*C*<sub>new</sub>) is *C*<sub>old</sub> itself, and we know that ¬w*C*<sub>old</sub>.
+* Invariant 4 is preserved because it still applies to all nodes other than *C*<sub>old</sub>, and we know that ¬e*C*<sub>old</sub>.
 
 </td></tr></table>
