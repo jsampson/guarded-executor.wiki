@@ -25,13 +25,13 @@ This method itself simply calls out to the next three methods in order, which do
 
 Traverses backwards from `last`, initializing each node's `next` field to point to the following node in the queue. The earliest node discovered is returned as `head`. Neither field is volatile, but `prev` is initialized before a node is added atomically to the queue, and both fields are only modified while holding the lock, so there is no risk of any data races.
 
-## executeTasksFromHead ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1042-L1113))
+## executeTasksFromHead ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1042-L1103))
 
 The is possibly the trickiest method in the whole class; it is certainly the longest, and with the most internal branching. Luckily it is also essentially single-threaded. All of the `prev` and `next` links are left unchanged, so the portion of the queue that we're manipulating is essentially constant. The only thing that can happen to any of these nodes concurrently is for a `WAITING` node to transition to `CANCELLED` if a waiting thread is interrupted or times out, which is accounted for when evaluating each guard and when executing any task.
 
 These factors suggest that this is a good place to try some more formal reasoning, which I have extracted out into its own page: [Proof of executeTasksFromHead](Proof-of-executeTasksFromHead)
 
-## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1115-L1132))
+## cleanUpCompletedNodes ([code](../blob/master/src/main/java/guardedexecutor/GuardedExecutor.java#L1105-L1122))
 
 Traverses all the way from `head` to `last`, clearing out the `next` links that were set by `updateNextLinksUpTo`. Along the way, also updates `prev` links to skip over any nodes that are now completed (executed or cancelled). This is the only place that the queue structure is modified, other than adding new nodes at the tail.
 
