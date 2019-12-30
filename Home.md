@@ -64,7 +64,7 @@ environment. Also see the `ConcurrentPerfOptions` class for additional
 configuration options for the run.
 
 A recent performance test run with Java 12 on an 8-core Linux machine is available here:
-https://jsampson.github.io/guarded-executor/0d83289.c4.2xlarge.html
+https://jsampson.github.io/guarded-executor/5f8e9a4.c4.2xlarge.html
 
 Contact
 -------
